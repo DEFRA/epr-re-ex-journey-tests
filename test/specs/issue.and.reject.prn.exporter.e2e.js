@@ -144,7 +144,12 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
               WAS_THE_WASTE_REFUSED: 'No',
               WAS_THE_WASTE_STOPPED: 'No',
               OSR_ID: 100,
-              TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: 1000
+              TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: 1000,
+              // A load received in December goes to the December pool, but
+              // this journey raises from the ordinary one.
+              DATE_RECEIVED_FOR_EXPORT: `01/01/${year}`,
+              DATE_OF_EXPORT: `01/01/${year}`,
+              DATE_RECEIVED_BY_OSR: `01/01/${year}`
             }
           }
         ]
