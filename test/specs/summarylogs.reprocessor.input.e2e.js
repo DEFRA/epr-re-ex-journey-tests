@@ -182,7 +182,7 @@ test.describe('Summary Logs Reprocessor Input', () => {
     // The reported defect: pre-fix, row 1001 sat bare under the "missing data"
     // heading. Assert its reason shows and that heading is gone.
     expect(rows).toContain(
-      'Row ID: 1001. A PRN was already issued for this load'
+      'Row ID: 1001. PRNs were already issued on this waste'
     )
     expect(bodyText).not.toContain(
       'does NOT have all the required summary log data'
