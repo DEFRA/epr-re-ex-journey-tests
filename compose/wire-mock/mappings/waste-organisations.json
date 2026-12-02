@@ -152,6 +152,28 @@
               "registrationYear": "{{request.query.registrationYears}}"
             }
           ]
+        },
+        {
+          "id": "5e7f0a2b-9c3d-4e1f-8a6b-2d4c8e0f1a3b",
+          "name": "NEXT YEAR PRODUCER LTD",
+          "tradingName": "Next Year Producer Trading",
+          "businessCountry": "GB-ENG",
+          "companiesHouseNumber": null,
+          "address": {
+            "addressLine1": "1 Next Year Street",
+            "addressLine2": null,
+            "town": "Testtown",
+            "county": null,
+            "postcode": "NY1 1NY",
+            "country": "United Kingdom"
+          },
+          "registrations": [
+            {
+              "status": "REGISTERED",
+              "type": "LARGE_PRODUCER",
+              "registrationYear": "{{now offset='1 years' format='yyyy'}}"
+            }
+          ]
         }
       ]
     }

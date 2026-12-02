@@ -134,6 +134,19 @@ class CreatePRNPage extends Page {
     await this.page.locator('#tonnage').fill(String(tonnes))
   }
 
+  // Reads the underlying select rather than the autocomplete, which only
+  // lists what matches the text typed so far. Each option reads
+  // "<display name>, <address>".
+  recipientDisplayNames() {
+    return this.page
+      .locator('#main-content select option')
+      .evaluateAll((options) =>
+        options
+          .filter((option) => option.value)
+          .map((option) => option.textContent.trim().split(',')[0])
+      )
+  }
+
   async enterValue(producer) {
     await this.page.locator('#recipient').fill(producer)
   }
