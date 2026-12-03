@@ -31,7 +31,7 @@ import {
   summaryLogNumbered,
   summaryLogWithCellChanged
 } from '../support/seeding/summary-logs.js'
-import { EXPORTER_WORKSHEET } from '../support/spreadsheet/spreadsheet-config.js'
+import { EXPORTED_WORKSHEET } from '../support/spreadsheet/spreadsheet-config.js'
 import { generateNumbers } from '../support/reg-acc-number.js'
 import { createLinkAndLogin } from '../support/login-helper.js'
 
@@ -157,7 +157,7 @@ test.describe('Reports - requires resubmission @requiresResubmission', () => {
     // The report never reads a vehicle registration, so this closed-month edit
     // must not ask for resubmission.
     const vehicleRegistrationEdit = {
-      sheet: EXPORTER_WORKSHEET,
+      sheet: EXPORTED_WORKSHEET,
       rowId: 1002,
       column: 'CARRIER_VEHICLE_REGISTRATION_NUMBER',
       value: 'AB12 CDE'

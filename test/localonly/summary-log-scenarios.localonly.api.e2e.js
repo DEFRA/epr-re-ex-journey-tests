@@ -17,7 +17,7 @@ import { waitForWasteBalance } from '../support/seeding/waiters.js'
 import { defraIdStub } from '../support/defra-id-stub.js'
 import { generateSpreadsheetData } from '../support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import {
-  EXPORTER_WORKSHEET,
+  EXPORTED_WORKSHEET,
   WORKSHEET_CONFIG
 } from '../support/spreadsheet/spreadsheet-config.js'
 import { generateNumbers } from '../support/reg-acc-number.js'
@@ -154,7 +154,7 @@ function planRows(spreadsheetType) {
         Array.from({ length: ROWS_PER_WORKSHEET }, (_, i) => ({
           rowId: rowId + i,
           seed: rowId + i,
-          ...(worksheet === EXPORTER_WORKSHEET
+          ...(worksheet === EXPORTED_WORKSHEET
             ? { fields: exportedLoadFields(i) }
             : {})
         }))

@@ -15,7 +15,7 @@ import {
   firstDataRowCell,
   generateSpreadsheetData
 } from '../support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
-import { EXPORTER_WORKSHEET } from '../support/spreadsheet/spreadsheet-config.js'
+import { EXPORTED_WORKSHEET } from '../support/spreadsheet/spreadsheet-config.js'
 import { summaryLogNumbered } from '../support/seeding/summary-logs.js'
 import { generateNumbers } from '../support/reg-acc-number.js'
 import { createLinkAndLogin } from '../support/login-helper.js'
@@ -433,7 +433,7 @@ test.describe('Summary Logs - Unhappy paths - Template and validation @unhappyPa
       year: 2027,
       silentLogging: true,
       rows: {
-        [EXPORTER_WORKSHEET]: [
+        [EXPORTED_WORKSHEET]: [
           {
             rowId: 1000,
             fields: {
@@ -476,7 +476,7 @@ test.describe('Summary Logs - Unhappy paths - Template and validation @unhappyPa
         columnHeader: 'Date of export',
         cell: await firstDataRowCell(
           log2027,
-          EXPORTER_WORKSHEET,
+          EXPORTED_WORKSHEET,
           'DATE_OF_EXPORT'
         ),
         dataEntered: '03/01/2028',

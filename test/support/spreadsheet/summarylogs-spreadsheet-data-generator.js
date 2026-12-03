@@ -2,7 +2,7 @@ import ExcelJS from 'exceljs'
 import { fakerEN_GB as faker } from '@faker-js/faker'
 import { MATERIALS } from './shared-spreadsheet-values.js'
 import {
-  EXPORTER_WORKSHEET,
+  EXPORTED_WORKSHEET,
   PROCESSING_TYPE_CONFIG,
   WORKSHEET_CONFIG,
   templateFileFor
@@ -396,7 +396,7 @@ export async function generateSpreadsheetData(options = {}) {
         if (
           worksheet.name === 'Received (sections 1, 2 and 3)' ||
           worksheet.name === 'Received (sections 1 and 2)' ||
-          worksheet.name === EXPORTER_WORKSHEET
+          worksheet.name === EXPORTED_WORKSHEET
         ) {
           targetCols = ['B', 'N', 'S']
         } else if (worksheet.name === 'Reprocessed (sections 3 and 4)') {

@@ -13,7 +13,7 @@ import {
   generateSpreadsheetData
 } from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import {
-  EXPORTER_WORKSHEET,
+  EXPORTED_WORKSHEET,
   PROCESSING_TYPE_CONFIG,
   templateFileFor
 } from '~/test/support/spreadsheet/spreadsheet-config.js'
@@ -78,10 +78,10 @@ const untouchedTemplateRow = async (year) => {
   await workbook.xlsx.readFile(
     templateFileFor(PROCESSING_TYPE_CONFIG.exporter.templateFile, year)
   )
-  const sheet = workbook.getWorksheet(EXPORTER_WORKSHEET)
+  const sheet = workbook.getWorksheet(EXPORTED_WORKSHEET)
   if (!sheet) {
     throw new Error(
-      `No worksheet named '${EXPORTER_WORKSHEET}' in the ${year} template`
+      `No worksheet named '${EXPORTED_WORKSHEET}' in the ${year} template`
     )
   }
   return Object.fromEntries(
@@ -140,7 +140,7 @@ test.describe('Accredited exporter load linked across years @multiYearWasteBalan
         ...numbering,
         regNumber,
         accNumber: accNumbers[year],
-        rows: { [EXPORTER_WORKSHEET]: rows },
+        rows: { [EXPORTED_WORKSHEET]: rows },
         year,
         silentLogging: true
       })

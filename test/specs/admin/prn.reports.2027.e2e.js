@@ -17,7 +17,7 @@ import {
   updateMigratedOrganisation
 } from '../../support/seeding/organisation.js'
 import { generateSpreadsheetData } from '../../support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
-import { EXPORTER_WORKSHEET } from '../../support/spreadsheet/spreadsheet-config.js'
+import { EXPORTED_WORKSHEET } from '../../support/spreadsheet/spreadsheet-config.js'
 import { createLinkAndLogin } from '../../support/login-helper.js'
 import { createPrnDetails } from '../../support/fixtures.js'
 import { PrnHelper } from '../../support/prn.helper.js'
@@ -81,7 +81,7 @@ test.describe('PRN reports for an accreditation held outside re-ex @prnActivity 
       regNumber,
       accNumber,
       rows: {
-        [EXPORTER_WORKSHEET]: [
+        [EXPORTED_WORKSHEET]: [
           {
             fields: {
               WERE_PRN_OR_PERN_ISSUED_ON_THIS_WASTE: 'No',
