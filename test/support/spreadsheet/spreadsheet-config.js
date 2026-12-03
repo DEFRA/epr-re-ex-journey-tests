@@ -34,6 +34,8 @@ function calculateTonnage(rowData, pinned = {}) {
   }
 }
 
+export const EXPORTER_WORKSHEET = 'Exported (sections 1, 2 and 3)'
+
 export const WORKSHEET_CONFIG = {
   reprocessorInput: {
     'Received (sections 1, 2 and 3)': {
@@ -57,7 +59,7 @@ export const WORKSHEET_CONFIG = {
     'Sent on (sections 5 and 6)': { rowId: 5000 }
   },
   exporter: {
-    'Exported (sections 1, 2 and 3)': {
+    [EXPORTER_WORKSHEET]: {
       rowId: 1000,
       tonnage: calculateTonnage
     },
@@ -88,7 +90,7 @@ export const PROCESSING_TYPE_CONFIG = {
   exporter: {
     templateFile: 'resources/templates/exporter.template.xlsx',
     worksheets: [
-      { name: 'Exported (sections 1, 2 and 3)', fn: generateExportedRow },
+      { name: EXPORTER_WORKSHEET, fn: generateExportedRow },
       { name: 'Sent on (sections 4 and 5)', fn: generateSentOnRow }
     ]
   },

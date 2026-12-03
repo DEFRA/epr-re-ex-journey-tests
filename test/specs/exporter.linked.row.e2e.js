@@ -13,6 +13,7 @@ import {
   generateSpreadsheetData
 } from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import {
+  EXPORTER_WORKSHEET,
   PROCESSING_TYPE_CONFIG,
   templateFileFor
 } from '~/test/support/spreadsheet/spreadsheet-config.js'
@@ -28,7 +29,6 @@ import {
 const JOURNEY_TIMEOUT_MS = 4 * 60 * 1000
 const EARLIER = 2026
 const LATER = EARLIER + 1
-const EXPORTED = 'Exported (sections 1, 2 and 3)'
 
 const DECEMBER_LOAD_ROW_ID = 1000
 const DECEMBER_LOAD_TONNAGE = 250
@@ -78,9 +78,11 @@ const untouchedTemplateRow = async (year) => {
   await workbook.xlsx.readFile(
     templateFileFor(PROCESSING_TYPE_CONFIG.exporter.templateFile, year)
   )
-  const sheet = workbook.getWorksheet(EXPORTED)
+  const sheet = workbook.getWorksheet(EXPORTER_WORKSHEET)
   if (!sheet) {
-    throw new Error(`No worksheet named '${EXPORTED}' in the ${year} template`)
+    throw new Error(
+      `No worksheet named '${EXPORTER_WORKSHEET}' in the ${year} template`
+    )
   }
   return Object.fromEntries(
     Object.entries(fieldColumns(sheet))
@@ -138,7 +140,7 @@ test.describe('Accredited exporter load linked across years @multiYearWasteBalan
         ...numbering,
         regNumber,
         accNumber: accNumbers[year],
-        rows: { [EXPORTED]: rows },
+        rows: { [EXPORTER_WORKSHEET]: rows },
         year,
         silentLogging: true
       })

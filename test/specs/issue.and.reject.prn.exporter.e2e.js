@@ -23,6 +23,7 @@ import {
   submitSummaryLogContent
 } from '../support/seeding/summary-logs.js'
 import { generateSummaryLogContent } from '../support/spreadsheet/summarylogs-content-generator.js'
+import { EXPORTER_WORKSHEET } from '../support/spreadsheet/spreadsheet-config.js'
 import { checkAccessibility } from '../support/accessibility.js'
 import { checkBodyText } from '../support/checks.js'
 import {
@@ -135,7 +136,7 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
       regNumber,
       accNumber,
       rows: {
-        'Exported (sections 1, 2 and 3)': [
+        [EXPORTER_WORKSHEET]: [
           {
             rowId: 9001,
             fields: {

@@ -1,5 +1,6 @@
 import ExcelJS from 'exceljs'
 import { generateSpreadsheetData } from './summarylogs-spreadsheet-data-generator.js'
+import { EXPORTER_WORKSHEET } from './spreadsheet-config.js'
 
 // The December-accruing column per processing type, matching epr-backend's
 // contributionFor (credited-tonnage.js): the exporter's EXPORTER_RECEIVED_FIELDS
@@ -11,7 +12,7 @@ const DECEMBER_DATE_COLUMN = {
 }
 
 const WORKSHEET_NAME = {
-  exporter: 'Exported (sections 1, 2 and 3)',
+  exporter: EXPORTER_WORKSHEET,
   reprocessorInput: 'Received (sections 1, 2 and 3)'
 }
 

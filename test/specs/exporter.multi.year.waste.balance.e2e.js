@@ -8,6 +8,7 @@ import {
   seedOverseasSites
 } from '~/test/support/seeding/organisation.js'
 import { generateSpreadsheetData } from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
+import { EXPORTER_WORKSHEET } from '~/test/support/spreadsheet/spreadsheet-config.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { createPrnDetails } from '~/test/support/fixtures.js'
 import { PrnHelper } from '~/test/support/prn.helper.js'
@@ -39,7 +40,7 @@ const EXPORTS = [
 ]
 
 const exportedTonnes = (tonnage, datedOn) => ({
-  'Exported (sections 1, 2 and 3)': [
+  [EXPORTER_WORKSHEET]: [
     {
       fields: {
         WERE_PRN_OR_PERN_ISSUED_ON_THIS_WASTE: 'No',

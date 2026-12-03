@@ -16,7 +16,10 @@ import {
 import { waitForWasteBalance } from '../support/seeding/waiters.js'
 import { defraIdStub } from '../support/defra-id-stub.js'
 import { generateSpreadsheetData } from '../support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
-import { WORKSHEET_CONFIG } from '../support/spreadsheet/spreadsheet-config.js'
+import {
+  EXPORTER_WORKSHEET,
+  WORKSHEET_CONFIG
+} from '../support/spreadsheet/spreadsheet-config.js'
 import { generateNumbers } from '../support/reg-acc-number.js'
 import logger from '../support/logger.js'
 
@@ -48,7 +51,6 @@ const ROWS_PER_WORKSHEET = 10
 // reprocessor ID, which the organisation has to hold a site for.
 const EXPORTER_ORS_ID = 100
 
-const EXPORTED_SHEET = 'Exported (sections 1, 2 and 3)'
 const EXPORTED_TONNAGE_BASE = 40
 const EXPORTED_TONNAGE_STEP = 5
 
@@ -152,7 +154,7 @@ function planRows(spreadsheetType) {
         Array.from({ length: ROWS_PER_WORKSHEET }, (_, i) => ({
           rowId: rowId + i,
           seed: rowId + i,
-          ...(worksheet === EXPORTED_SHEET
+          ...(worksheet === EXPORTER_WORKSHEET
             ? { fields: exportedLoadFields(i) }
             : {})
         }))
