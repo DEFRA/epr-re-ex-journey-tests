@@ -6,6 +6,8 @@
  * survives the same field sitting in a different column of each template.
  */
 
+import { EXPORTED_WORKSHEET } from '../../spreadsheet/spreadsheet-config.js'
+
 /** @import {Random} from '../population/random.js' */
 
 /**
@@ -211,7 +213,7 @@ const sentOnSheet = (contribution) => ({
  */
 export const SHEETS = {
   exporter: {
-    'Exported (sections 1, 2 and 3)': {
+    [EXPORTED_WORKSHEET]: {
       contribution: CONTRIBUTION.CREDIT,
       // Both the date of export and the date the overseas reprocessor received
       // the load are checked against the accreditation period, so the later of

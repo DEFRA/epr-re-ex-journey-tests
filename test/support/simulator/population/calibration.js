@@ -22,6 +22,8 @@
 
 import { readFileSync } from 'node:fs'
 
+import { EXPORTED_WORKSHEET } from '../../spreadsheet/spreadsheet-config.js'
+
 /** Names the JSON file an overlay is read from. Unset means the defaults alone. */
 export const CALIBRATION_PATH_VARIABLE = 'SIMULATOR_CALIBRATION'
 
@@ -180,7 +182,7 @@ const ACTIVITY = {
    */
   summaryLogSheets: {
     exporter: {
-      'Exported (sections 1, 2 and 3)': {
+      [EXPORTED_WORKSHEET]: {
         rowShare: 0.94,
         monthlyTonnage: 336289
       },
