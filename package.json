@@ -4,7 +4,7 @@
   "type": "module",
   "description": "",
   "engines": {
-    "node": "^26.13.0"
+    "node": "^26.14.0"
   },
   "author": "Defra DDTS",
   "license": "OGL-UK-3.0",
@@ -64,23 +64,23 @@
     "report:publish": "npm run report; ./bin/publish-tests.sh"
   },
   "dependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@faker-js/faker": "10.6.0",
     "@playwright/test": "1.65.1",
-    "allure-commandline": "2.46.1",
+    "allure-commandline": "2.46.2",
     "allure-playwright": "3.15.0",
-    "browserstack-local": "1.5.16",
-    "browserstack-node-sdk": "1.80.1",
+    "browserstack-local": "1.5.17",
+    "browserstack-node-sdk": "1.80.5",
     "chai": "6.3.0",
     "chrome-launcher": "1.2.3",
     "decimal.js": "10.6.0",
     "esm-module-alias": "2.2.1",
     "exceljs": "4.4.0",
-    "global-agent": "4.1.7",
+    "global-agent": "4.1.8",
     "jszip": "3.10.2",
     "lighthouse": "13.6.0",
     "pino": "10.4.0",
-    "undici": "8.12.4"
+    "undici": "8.13.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
