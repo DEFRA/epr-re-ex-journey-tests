@@ -3,9 +3,10 @@ import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { SEEDED_ORS_ID } from '../overseas-site.js'
 import { generateNumbers } from '../reg-acc-number.js'
 import { evaluateUnderClock } from '../simulator/clock/under-clock.js'
-import { externalAccreditationDocument, SEEDED_ORS_ID } from './organisation.js'
+import { externalAccreditationDocument } from './organisation.js'
 
 const module = join(dirname(fileURLToPath(import.meta.url)), 'organisation.js')
 
@@ -53,7 +54,10 @@ describe('the creation date seeded before a valid-from date, whatever the year n
 })
 
 describe("the external accreditation document a year's accreditation is seeded with", () => {
-  /** @param {'exporter' | 'reprocessor'} wasteProcessingType */
+  /**
+   * @param {'exporter' | 'reprocessor'} wasteProcessingType
+   * @returns {import('./organisation.js').SeededExternalAccreditation}
+   */
   const accreditationOf = (wasteProcessingType) => {
     const { regNumber, accNumber } = generateNumbers({
       wasteProcessingType,

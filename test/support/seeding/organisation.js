@@ -7,6 +7,7 @@ import { AuthClient } from '../auth.js'
 import { trackCreatedOrgId } from '../cleanup-tracker.js'
 import { accreditationEndFor, currentYear, latestOpenYear } from '../date.js'
 import { MATERIALS } from '../materials.js'
+import { SEEDED_ORS_ID } from '../overseas-site.js'
 import {
   generateAccNumber,
   generateNumbers,
@@ -523,10 +524,31 @@ export async function seedExternalAccreditation(
 }
 
 /**
- * The ORS ID every seeded exporter's overseas site takes, and the one the
- * exporter summary logs name.
+ * A year's accreditation as a spec seeds it, where `from` is the ISO date its
+ * one status took effect.
+ *
+ * @typedef {{
+ *   organisationNumber: number | string,
+ *   registrationNumber: string,
+ *   year: number,
+ *   accreditationNumber: string,
+ *   status?: string,
+ *   from?: string,
+ *   tonnageBand?: string
+ * }} SeededExternalAccreditation
  */
-export const SEEDED_ORS_ID = 100
+
+/**
+ * The body the external-accreditations dev route takes.
+ *
+ * @typedef {{
+ *   organisationNumber: string,
+ *   accreditationNumber: string,
+ *   prnIssuance: { tonnageBand: string },
+ *   status: { lastUpdatedAt: string, timeline: { status: string, at: string }[] },
+ *   overseasSites?: Record<string, { status: 'approved', approvedOn: string }>
+ * }} ExternalAccreditationDocument
+ */
 
 /**
  * The document the external-accreditations dev route takes for a year's
@@ -536,15 +558,8 @@ export const SEEDED_ORS_ID = 100
  * accreditation that lists no sites. The route replaces the whole document, so
  * every status change sends the sites again.
  *
- * @param {{
- *   organisationNumber: number | string,
- *   registrationNumber: string,
- *   year: number,
- *   accreditationNumber: string,
- *   status?: string,
- *   from?: string,
- *   tonnageBand?: string
- * }} accreditation - `from` is the ISO date the status took effect
+ * @param {SeededExternalAccreditation} accreditation
+ * @returns {ExternalAccreditationDocument}
  */
 export function externalAccreditationDocument({
   organisationNumber,
@@ -575,7 +590,7 @@ export function externalAccreditationDocument({
 /**
  * Puts a year's accreditation in the external-accreditations collection.
  *
- * @param {Parameters<typeof externalAccreditationDocument>[0]} accreditation
+ * @param {SeededExternalAccreditation} accreditation
  */
 async function putExternalAccreditation(accreditation) {
   const { registrationNumber, year } = accreditation
