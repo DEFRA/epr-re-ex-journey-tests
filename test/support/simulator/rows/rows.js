@@ -452,6 +452,10 @@ function planRegistration(plan, perRow, calibration, random, variation) {
   })
 
   const exporting = stream === 'exporter' || stream === 'regOnlyExporter'
+  // The service needs the site every exported row names to exist, with an
+  // approval that covers each row's export date. The executor arranges that on
+  // the registration from `overseasSite`. A 2027 accreditation carries its own
+  // site, approved from 1 January, which covers every row of the year.
   return {
     ...identity,
     overseasSite: exporting
