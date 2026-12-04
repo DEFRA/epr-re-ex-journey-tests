@@ -96,6 +96,18 @@ describe("the external accreditation document a year's accreditation is seeded w
     })
   })
 
+  it('should approve each overseas site it is given on an exporter in place of the seeded one', () => {
+    const document = externalAccreditationDocument({
+      ...accreditationOf('exporter'),
+      orsIds: [200, 201]
+    })
+
+    assert.deepEqual(document.overseasSites, {
+      200: { status: 'approved', approvedOn: '2027-01-01' },
+      201: { status: 'approved', approvedOn: '2027-01-01' }
+    })
+  })
+
   it('should give a reprocessor no overseas sites', () => {
     const document = externalAccreditationDocument(
       accreditationOf('reprocessor')

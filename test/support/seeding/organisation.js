@@ -501,12 +501,15 @@ async function assertOrganisationYears(organisationNumber, expected) {
  *   the organisation and its registration the accreditation is for
  * @param {number} year
  * @param {{wasteProcessingType?: import('../reg-acc-number.js').ProcessingType, materialSuffix?: string}} [numbering] - the registration's own, so the number reads as its accreditation's
+ * @param {{orsIds?: number[]}} [sites] - an exporter's overseas sites, where
+ *   they differ from the seeded one
  * @returns {Promise<{accreditationNumber: string}>}
  */
 export async function seedExternalAccreditation(
   { organisationNumber, registrationNumber },
   year,
-  { wasteProcessingType = 'reprocessor', materialSuffix = 'PA' } = {}
+  { wasteProcessingType = 'reprocessor', materialSuffix = 'PA' } = {},
+  { orsIds } = {}
 ) {
   const accreditationNumber = generateAccNumber({
     wasteProcessingType,
@@ -517,7 +520,8 @@ export async function seedExternalAccreditation(
     organisationNumber,
     registrationNumber,
     year,
-    accreditationNumber
+    accreditationNumber,
+    orsIds
   })
 
   return { accreditationNumber }
@@ -534,7 +538,8 @@ export async function seedExternalAccreditation(
  *   accreditationNumber: string,
  *   status?: string,
  *   from?: string,
- *   tonnageBand?: string
+ *   tonnageBand?: string,
+ *   orsIds?: number[]
  * }} SeededExternalAccreditation
  */
 
@@ -553,10 +558,10 @@ export async function seedExternalAccreditation(
 /**
  * The document the external-accreditations dev route takes for a year's
  * accreditation, its whole status timeline replaced with the one status given.
- * An exporter's accreditation carries the seeded overseas site, approved from
- * 1 January of the year, since the backend drops a 2027 exporter's
- * accreditation that lists no sites. The route replaces the whole document, so
- * every status change sends the sites again.
+ * An exporter's accreditation carries an overseas site for each of `orsIds`,
+ * or the seeded one, each approved from 1 January of the year, since the
+ * backend drops a 2027 exporter's accreditation that lists no sites. The route
+ * replaces the whole document, so every status change sends the sites again.
  *
  * @param {SeededExternalAccreditation} accreditation
  * @returns {ExternalAccreditationDocument}
@@ -568,7 +573,8 @@ export function externalAccreditationDocument({
   accreditationNumber,
   status = 'approved',
   from = `${year}-01-01`,
-  tonnageBand = 'up_to_500'
+  tonnageBand = 'up_to_500',
+  orsIds = [SEEDED_ORS_ID]
 }) {
   const at = new Date(from).toISOString()
   return {
@@ -577,12 +583,12 @@ export function externalAccreditationDocument({
     prnIssuance: { tonnageBand },
     status: { lastUpdatedAt: at, timeline: [{ status, at }] },
     ...(isExporterNumber(registrationNumber) && {
-      overseasSites: {
-        [String(SEEDED_ORS_ID)]: {
-          status: 'approved',
-          approvedOn: `${year}-01-01`
-        }
-      }
+      overseasSites: Object.fromEntries(
+        orsIds.map((orsId) => [
+          String(orsId),
+          { status: 'approved', approvedOn: `${year}-01-01` }
+        ])
+      )
     })
   }
 }
