@@ -7,7 +7,11 @@ import { AuthClient } from '../auth.js'
 import { trackCreatedOrgId } from '../cleanup-tracker.js'
 import { accreditationEndFor, currentYear, latestOpenYear } from '../date.js'
 import { MATERIALS } from '../materials.js'
-import { generateAccNumber, generateNumbers } from '../reg-acc-number.js'
+import {
+  generateAccNumber,
+  generateNumbers,
+  isExporterNumber
+} from '../reg-acc-number.js'
 import { accreditationPath } from './natural-key-paths.js'
 import {
   assertSuccessResponse,
@@ -519,8 +523,18 @@ export async function seedExternalAccreditation(
 }
 
 /**
- * Puts a year's accreditation in the registration service, replacing its whole
- * status timeline with the one status given.
+ * The ORS ID every seeded exporter's overseas site takes, and the one the
+ * exporter summary logs name.
+ */
+export const SEEDED_ORS_ID = 100
+
+/**
+ * The document the external-accreditations dev route takes for a year's
+ * accreditation, its whole status timeline replaced with the one status given.
+ * An exporter's accreditation carries the seeded overseas site, approved from
+ * 1 January of the year, since the backend drops a 2027 exporter's
+ * accreditation that lists no sites. The route replaces the whole document, so
+ * every status change sends the sites again.
  *
  * @param {{
  *   organisationNumber: number | string,
@@ -532,7 +546,7 @@ export async function seedExternalAccreditation(
  *   tonnageBand?: string
  * }} accreditation - `from` is the ISO date the status took effect
  */
-async function putExternalAccreditation({
+export function externalAccreditationDocument({
   organisationNumber,
   registrationNumber,
   year,
@@ -542,16 +556,34 @@ async function putExternalAccreditation({
   tonnageBand = 'up_to_500'
 }) {
   const at = new Date(from).toISOString()
+  return {
+    organisationNumber: String(organisationNumber),
+    accreditationNumber,
+    prnIssuance: { tonnageBand },
+    status: { lastUpdatedAt: at, timeline: [{ status, at }] },
+    ...(isExporterNumber(registrationNumber) && {
+      overseasSites: {
+        [String(SEEDED_ORS_ID)]: {
+          status: 'approved',
+          approvedOn: `${year}-01-01`
+        }
+      }
+    })
+  }
+}
+
+/**
+ * Puts a year's accreditation in the external-accreditations collection.
+ *
+ * @param {Parameters<typeof externalAccreditationDocument>[0]} accreditation
+ */
+async function putExternalAccreditation(accreditation) {
+  const { registrationNumber, year } = accreditation
   const path = `/v1/dev/external-accreditations/${registrationNumber}/${year}`
 
   const response = await new BaseAPI().put(
     path,
-    JSON.stringify({
-      organisationNumber: String(organisationNumber),
-      accreditationNumber,
-      prnIssuance: { tonnageBand },
-      status: { lastUpdatedAt: at, timeline: [{ status, at }] }
-    })
+    JSON.stringify(externalAccreditationDocument(accreditation))
   )
   await assertSuccessResponse(response, `PUT ${path}`)
 }
@@ -992,7 +1024,7 @@ export async function updateRegistrationStatus(orgId, newStatus) {
 export async function seedOverseasSites(
   orgRefNo,
   registrationIndices = [0],
-  orsIds = [100],
+  orsIds = [SEEDED_ORS_ID],
   validFrom = '2024-01-01'
 ) {
   const authClient = new AuthClient()

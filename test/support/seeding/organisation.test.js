@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { generateNumbers } from '../reg-acc-number.js'
 import { evaluateUnderClock } from '../simulator/clock/under-clock.js'
+import { externalAccreditationDocument, SEEDED_ORS_ID } from './organisation.js'
 
 const module = join(dirname(fileURLToPath(import.meta.url)), 'organisation.js')
 
@@ -48,4 +50,53 @@ describe('the creation date seeded before a valid-from date, whatever the year n
       assert.equal(seededCreatedOnFor(validFrom), createdOn)
     })
   }
+})
+
+describe("the external accreditation document a year's accreditation is seeded with", () => {
+  /** @param {'exporter' | 'reprocessor'} wasteProcessingType */
+  const accreditationOf = (wasteProcessingType) => {
+    const { regNumber, accNumber } = generateNumbers({
+      wasteProcessingType,
+      materialSuffix: 'PA',
+      year: '27'
+    })
+    return {
+      organisationNumber: 500123,
+      registrationNumber: regNumber,
+      year: 2027,
+      accreditationNumber: accNumber
+    }
+  }
+
+  it('should approve the seeded overseas site on an exporter from 1 January of the year', () => {
+    const document = externalAccreditationDocument(accreditationOf('exporter'))
+
+    assert.deepEqual(document.overseasSites, {
+      [String(SEEDED_ORS_ID)]: { status: 'approved', approvedOn: '2027-01-01' }
+    })
+  })
+
+  it('should keep the overseas sites when it moves the accreditation to another status', () => {
+    const document = externalAccreditationDocument({
+      ...accreditationOf('exporter'),
+      status: 'suspended',
+      from: '2027-01-02T00:00:00.000Z'
+    })
+
+    assert.deepEqual(document.status, {
+      lastUpdatedAt: '2027-01-02T00:00:00.000Z',
+      timeline: [{ status: 'suspended', at: '2027-01-02T00:00:00.000Z' }]
+    })
+    assert.deepEqual(document.overseasSites, {
+      [String(SEEDED_ORS_ID)]: { status: 'approved', approvedOn: '2027-01-01' }
+    })
+  })
+
+  it('should give a reprocessor no overseas sites', () => {
+    const document = externalAccreditationDocument(
+      accreditationOf('reprocessor')
+    )
+
+    assert.equal('overseasSites' in document, false)
+  })
 })
