@@ -18,6 +18,7 @@ import { defraIdStub } from '../support/defra-id-stub.js'
 import { generateSpreadsheetData } from '../support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import { WORKSHEET_CONFIG } from '../support/spreadsheet/spreadsheet-config.js'
 import { generateNumbers } from '../support/reg-acc-number.js'
+import { SEEDED_ORS_ID } from '../support/overseas-site.js'
 import logger from '../support/logger.js'
 
 // Seeds a local stack with one organisation per kind of operator, each with a
@@ -43,10 +44,6 @@ import logger from '../support/logger.js'
 
 const MATERIAL_SUFFIX = 'PA'
 const ROWS_PER_WORKSHEET = 10
-
-// The generators stamp both kinds of exporter row with this overseas
-// reprocessor ID, which the organisation has to hold a site for.
-const EXPORTER_ORS_ID = 100
 
 const EXPORTED_SHEET = 'Exported (sections 1, 2 and 3)'
 const EXPORTED_TONNAGE_BASE = 40
@@ -196,7 +193,7 @@ test.describe('Local scenarios - Summary Logs uploaded as a workbook @summaryLog
       const user = await createAndRegisterDefraIdUser(migrated.email)
       await linkDefraIdUser(org.refNo, user.userId, migrated.email)
       if (scenario.wasteProcessingType === 'Exporter') {
-        await seedOverseasSites(org.refNo, [0], [EXPORTER_ORS_ID])
+        await seedOverseasSites(org.refNo, [0], [SEEDED_ORS_ID])
       }
       const registrationId = migrated.registrationIds[0]
 

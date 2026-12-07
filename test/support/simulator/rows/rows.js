@@ -8,6 +8,7 @@
  */
 
 import Decimal from 'decimal.js'
+import { SEEDED_ORS_ID } from '../../overseas-site.js'
 import { WORKSHEET_CONFIG } from '../../spreadsheet/spreadsheet-config.js'
 import { DEFAULT_CALIBRATION } from '../population/calibration.js'
 import { allocate, createRandom } from '../population/random.js'
@@ -70,13 +71,6 @@ export { CONTRIBUTION }
  * @property {number} year
  * @property {PlannedRegistrationRows[]} registrations
  */
-
-/**
- * The overseas reprocessor every exported row names. The service needs the site
- * to exist and its approval to cover each row's export date, which is the
- * executor's to arrange from `overseasSite`.
- */
-const OVERSEAS_SITE_ID = 100
 
 /** The share of its figures a stream reports when no other stream divides them with it. */
 const WHOLE_ESTATE = 1
@@ -458,10 +452,14 @@ function planRegistration(plan, perRow, calibration, random, variation) {
   })
 
   const exporting = stream === 'exporter' || stream === 'regOnlyExporter'
+  // The service needs the site every exported row names to exist, with an
+  // approval that covers each row's export date. The executor arranges that on
+  // the registration from `overseasSite`. A 2027 accreditation carries its own
+  // site, approved from 1 January, which covers every row of the year.
   return {
     ...identity,
     overseasSite: exporting
-      ? { id: OVERSEAS_SITE_ID, validFrom: earliestDate(rows) }
+      ? { id: SEEDED_ORS_ID, validFrom: earliestDate(rows) }
       : null,
     rows
   }

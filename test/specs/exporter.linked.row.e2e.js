@@ -7,6 +7,7 @@ import {
   seedAccreditedInConsecutiveYears,
   seedOverseasSites
 } from '~/test/support/seeding/organisation.js'
+import { SEEDED_ORS_ID } from '~/test/support/overseas-site.js'
 import {
   FIRST_DATA_ROW,
   fieldColumns,
@@ -58,7 +59,7 @@ const receivedInDecemberNotYetExported = {
     TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: '',
     DATE_OF_EXPORT: '',
     DATE_RECEIVED_BY_OSR: '',
-    OSR_ID: 100,
+    OSR_ID: SEEDED_ORS_ID,
     DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
     WAS_THE_WASTE_REFUSED: 'No',
     WAS_THE_WASTE_STOPPED: 'No',
