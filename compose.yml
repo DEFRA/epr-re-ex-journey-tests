@@ -148,7 +148,7 @@ services:
 
   # Simulates Defra ID sign-in for waste-operator users (epr-frontend journeys).
   defra-id-stub:
-    image: defradigital/epr-re-ex-defra-id-stub:0.52.0@sha256:9adf0457885febc483cd31ccd937817cda0cc5eb88d4ed4b0aa151634f2dc07f
+    image: defradigital/epr-re-ex-defra-id-stub:0.54.0@sha256:f74663da9112a339e5c8e0372d56b807c25ff281431d95613addb2fbec861105
     networks:
       - cdp-tenant
     ports:
@@ -177,7 +177,7 @@ services:
   # Simulates Entra ID (Microsoft) sign-in: used for epr-backend's
   # service-to-service auth and for epr-re-ex-admin-frontend's browser login.
   entra-stub:
-    image: defradigital/epr-re-ex-entra-stub:0.199.0@sha256:9a9cf70e5b22fd0d87cafbb04ce314223ff7b371e5c38ed447832611ebd60a68
+    image: defradigital/epr-re-ex-entra-stub:0.204.0@sha256:c16628779b889ac195dcdcd52ea6cd97bd675958d9b32e31af0bb35d1aa7a224
     networks:
       - cdp-tenant
     ports:
