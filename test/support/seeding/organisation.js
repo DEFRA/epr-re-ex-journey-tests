@@ -7,7 +7,11 @@ import { AuthClient } from '../auth.js'
 import { trackCreatedOrgId } from '../cleanup-tracker.js'
 import { accreditationEndFor, currentYear, latestOpenYear } from '../date.js'
 import { MATERIALS } from '../materials.js'
-import { SEEDED_ORS_ID } from '../overseas-site.js'
+import {
+  SEEDED_ORS_ID,
+  SEEDED_SITE_COUNTRY,
+  SEEDED_SITE_NAME
+} from '../overseas-site.js'
 import {
   generateAccNumber,
   generateNumbers,
@@ -551,7 +555,7 @@ export async function seedExternalAccreditation(
  *   accreditationNumber: string,
  *   prnIssuance: { tonnageBand: string },
  *   status: { lastUpdatedAt: string, timeline: { status: string, at: string }[] },
- *   overseasSites?: Record<string, { status: 'approved', approvedOn: string }>
+ *   overseasSites?: Record<string, { name: string, country: string, status: 'approved', approvedOn: string }>
  * }} ExternalAccreditationDocument
  */
 
@@ -559,8 +563,9 @@ export async function seedExternalAccreditation(
  * The document the external-accreditations dev route takes for a year's
  * accreditation, its whole status timeline replaced with the one status given.
  * An exporter's accreditation carries an overseas site for each of `orsIds`,
- * or the seeded one, each approved from 1 January of the year, since the
- * backend drops a 2027 exporter's accreditation that lists no sites. The route
+ * or the seeded one, each by the seeded name and country and approved from
+ * 1 January of the year, since the backend drops a 2027 exporter's
+ * accreditation that lists no sites. The route
  * replaces the whole document, so every status change sends the sites again.
  *
  * @param {SeededExternalAccreditation} accreditation
@@ -586,7 +591,12 @@ export function externalAccreditationDocument({
       overseasSites: Object.fromEntries(
         orsIds.map((orsId) => [
           String(orsId),
-          { status: 'approved', approvedOn: `${year}-01-01` }
+          {
+            name: SEEDED_SITE_NAME,
+            country: SEEDED_SITE_COUNTRY,
+            status: 'approved',
+            approvedOn: `${year}-01-01`
+          }
         ])
       )
     })
@@ -1056,12 +1066,12 @@ export async function seedOverseasSites(
   const siteResponse = await baseAPI.post(
     '/v1/overseas-sites',
     JSON.stringify({
-      name: 'Test Overseas Reprocessor',
+      name: SEEDED_SITE_NAME,
       address: {
         line1: '1 Test Street',
         townOrCity: 'Test City'
       },
-      country: 'Germany',
+      country: SEEDED_SITE_COUNTRY,
       validFrom
     }),
     authClient.authHeader()

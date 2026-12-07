@@ -3,7 +3,11 @@ import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { SEEDED_ORS_ID } from '../overseas-site.js'
+import {
+  SEEDED_ORS_ID,
+  SEEDED_SITE_COUNTRY,
+  SEEDED_SITE_NAME
+} from '../overseas-site.js'
 import { generateNumbers } from '../reg-acc-number.js'
 import { evaluateUnderClock } from '../simulator/clock/under-clock.js'
 import { externalAccreditationDocument } from './organisation.js'
@@ -72,11 +76,18 @@ describe("the external accreditation document a year's accreditation is seeded w
     }
   }
 
-  it('should approve the seeded overseas site on an exporter from 1 January of the year', () => {
+  const approvedSite = {
+    name: SEEDED_SITE_NAME,
+    country: SEEDED_SITE_COUNTRY,
+    status: 'approved',
+    approvedOn: '2027-01-01'
+  }
+
+  it('should approve the seeded overseas site on an exporter from 1 January of the year, by the seeded name and country', () => {
     const document = externalAccreditationDocument(accreditationOf('exporter'))
 
     assert.deepEqual(document.overseasSites, {
-      [String(SEEDED_ORS_ID)]: { status: 'approved', approvedOn: '2027-01-01' }
+      [String(SEEDED_ORS_ID)]: approvedSite
     })
   })
 
@@ -92,7 +103,7 @@ describe("the external accreditation document a year's accreditation is seeded w
       timeline: [{ status: 'suspended', at: '2027-01-02T00:00:00.000Z' }]
     })
     assert.deepEqual(document.overseasSites, {
-      [String(SEEDED_ORS_ID)]: { status: 'approved', approvedOn: '2027-01-01' }
+      [String(SEEDED_ORS_ID)]: approvedSite
     })
   })
 
@@ -103,8 +114,8 @@ describe("the external accreditation document a year's accreditation is seeded w
     })
 
     assert.deepEqual(document.overseasSites, {
-      200: { status: 'approved', approvedOn: '2027-01-01' },
-      201: { status: 'approved', approvedOn: '2027-01-01' }
+      200: approvedSite,
+      201: approvedSite
     })
   })
 
