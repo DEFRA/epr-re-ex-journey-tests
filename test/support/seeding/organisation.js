@@ -555,8 +555,14 @@ export async function seedExternalAccreditation(
  *   accreditationNumber: string,
  *   prnIssuance: { tonnageBand: string },
  *   status: { lastUpdatedAt: string, timeline: { status: string, at: string }[] },
- *   overseasSites?: Record<string, { name: string, country: string, status: 'approved', approvedOn: string }>
+ *   overseasSites?: Record<string, SeededAccreditedSite>
  * }} ExternalAccreditationDocument
+ */
+
+/**
+ * An overseas site as a seeded external accreditation holds it.
+ *
+ * @typedef {{ name: string, country: string, status: 'approved', approvedOn: string }} SeededAccreditedSite
  */
 
 /**

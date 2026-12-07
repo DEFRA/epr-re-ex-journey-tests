@@ -6,6 +6,7 @@ import config from '../../config/config.js'
 import { setGlobalDispatcher } from 'undici'
 import { AuthClient } from '../auth.js'
 import { MATERIALS } from '../materials.js'
+import { SEEDED_SITE_COUNTRY, SEEDED_SITE_NAME } from '../overseas-site.js'
 import { registerAndLinkDefraIdUser } from '../defra-id-linking.js'
 import {
   assertSuccessResponse,
@@ -262,12 +263,12 @@ export async function updateOrganisationData(
   const siteResponse = await context.baseAPI.post(
     '/v1/overseas-sites',
     JSON.stringify({
-      name: 'Test Overseas Reprocessor',
+      name: SEEDED_SITE_NAME,
       address: {
         line1: '1 Test Street',
         townOrCity: 'Test City'
       },
-      country: 'Germany',
+      country: SEEDED_SITE_COUNTRY,
       validFrom: '2024-01-01'
     }),
     context.authClient.authHeader()

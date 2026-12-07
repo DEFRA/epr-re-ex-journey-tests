@@ -12,6 +12,8 @@ import { generateNumbers } from '../reg-acc-number.js'
 import { evaluateUnderClock } from '../simulator/clock/under-clock.js'
 import { externalAccreditationDocument } from './organisation.js'
 
+/** @import { SeededAccreditedSite } from './organisation.js' */
+
 const module = join(dirname(fileURLToPath(import.meta.url)), 'organisation.js')
 
 /**
@@ -76,6 +78,7 @@ describe("the external accreditation document a year's accreditation is seeded w
     }
   }
 
+  /** @type {SeededAccreditedSite} */
   const approvedSite = {
     name: SEEDED_SITE_NAME,
     country: SEEDED_SITE_COUNTRY,
