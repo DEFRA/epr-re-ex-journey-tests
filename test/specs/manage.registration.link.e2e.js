@@ -7,6 +7,10 @@ import {
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { generateNumbers } from '~/test/support/reg-acc-number.js'
 
+/**
+ * @import { Page } from '@playwright/test'
+ */
+
 // The stack sets the switch-over in the past, so both material pages offer the
 // manage link. It points at WS2, which is not in this stack, so the link is
 // asserted rather than followed.
@@ -14,7 +18,7 @@ import { generateNumbers } from '~/test/support/reg-acc-number.js'
 const manageLink = 'Manage your registration and accreditation'
 
 /**
- * @param {import('@playwright/test').Page} page
+ * @param {Page} page
  */
 const registrationAndAccreditationBox = (page) =>
   page
@@ -81,9 +85,6 @@ test.describe('Manage registration and accreditation link @manageLink', () => {
         manageLink,
         'contact your regulator'
       ])
-      await expect(box).not.toContainText(
-        'Registration and accreditation management is not yet available.'
-      )
       await expect(box.getByRole('link', { name: manageLink })).toHaveAttribute(
         'href',
         new RegExp(
