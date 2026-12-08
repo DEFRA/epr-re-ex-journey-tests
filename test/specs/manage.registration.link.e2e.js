@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { DashboardPage } from 'page-objects/dashboard.page.js'
+import { WasteRecordsPage } from 'page-objects/waste.records.page.js'
 import {
   createLinkedOrganisation,
   updateMigratedOrganisation
@@ -7,30 +8,11 @@ import {
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { generateNumbers } from '~/test/support/reg-acc-number.js'
 
-/**
- * @import { Page } from '@playwright/test'
- */
-
 // The stack sets the switch-over in the past, so both material pages offer the
 // manage link. It points at WS2, which is not in this stack, so the link is
 // asserted rather than followed.
 
 const manageLink = 'Manage your registration and accreditation'
-
-/**
- * @param {Page} page
- */
-const registrationAndAccreditationBox = (page) =>
-  page
-    .getByRole('heading', { name: 'Registration and accreditation' })
-    .locator(
-      `xpath=ancestor::div[contains(concat(' ', @class, ' '), ' govuk-summary-card ')][1]`
-    )
-
-/**
- * @param {string} text
- */
-const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
  * @param {{ withoutAccreditation: boolean }} options
@@ -80,16 +62,17 @@ test.describe('Manage registration and accreditation link @manageLink', () => {
       )
       await dashboardPage.selectTableLink(1, 1)
 
-      const box = registrationAndAccreditationBox(page)
+      const box = new WasteRecordsPage(page).registrationAndAccreditationCard()
       await expect(box.getByRole('link')).toHaveText([
         manageLink,
         'contact your regulator'
       ])
-      await expect(box.getByRole('link', { name: manageLink })).toHaveAttribute(
-        'href',
-        new RegExp(
-          `^https?://[^/]+/manage/${organisationDetails.orgId}/${escapeRegExp(regNumber)}/aluminium$`
-        )
+
+      const href = await box
+        .getByRole('link', { name: manageLink })
+        .getAttribute('href')
+      expect(new URL(href).pathname).toBe(
+        `/manage/${organisationDetails.orgId}/${regNumber}/aluminium`
       )
     })
   }
