@@ -14,6 +14,7 @@ import { createSubmittedReport } from '../../support/seeding/reports.js'
 import { parseCsvRows } from '../../support/csv.js'
 import { checkAccessibility } from '../../support/accessibility.js'
 import { currentYear } from '../../support/date.js'
+import { availableWasteRecordYears } from '../../support/waste-record-years.js'
 
 // Matches the fixed abbreviation list the backend's compliance-reporting-periods
 // uses to build the CSV's dynamic "<Mon> Report" column headers.
@@ -159,6 +160,12 @@ test.describe("Last year's public register", () => {
   test('Should download last year with every month and quarter, listing a registration approved since then @publicRegister', async ({
     page
   }) => {
+    const lastYear = String(currentYear() - 1)
+    test.skip(
+      !(await availableWasteRecordYears()).includes(lastYear),
+      `${lastYear} has no register: the first year offered is 2026`
+    )
+
     const { orgId, refNo } = await createLinkedOrganisation([
       { material: 'Paper or board (R3)', wasteProcessingType: 'Reprocessor' }
     ])
@@ -172,7 +179,6 @@ test.describe("Last year's public register", () => {
     await registerSinceLastYear(refNo)
 
     const publicRegisterPage = await openPublicRegister(page)
-    const lastYear = String(currentYear() - 1)
     await showYear(page, publicRegisterPage, lastYear)
 
     const csv = await publicRegisterPage.fetchCsv()
