@@ -301,19 +301,19 @@ services:
     env_file:
       - ./docker/config/defaults.env
     environment:
+      ANALYTICS_CONTAINER_ID: GTM-TEST0000
+      ANALYTICS_ENABLED: true
+      ANALYTICS_MEASUREMENT_ID: G-TEST000000
       CDP_UPLOADER_URL: http://cdp-uploader:7337
       DEFRA_ID_CLIENT_ID: 63983fc2-cfff-45bb-8ec2-959e21062b9a
       DEFRA_ID_CLIENT_SECRET: test_value
       DEFRA_ID_OIDC_WELL_KNOWN_URL: http://defra-id-stub:3200/epr-re-ex-defra-id-stub/.well-known/openid-configuration
       DEFRA_ID_SERVICE_ID: d7d72b79-9c62-ee11-8df0-000d3adf7047
-      ENTRA_TENANT_ID: tenantId
       ENTRA_CLIENT_ID: clientId
       ENTRA_CLIENT_SECRET: test
       ENTRA_OIDC_WELL_KNOWN_URL: http://entra-stub:3010/.well-known/openid-configuration
+      ENTRA_TENANT_ID: tenantId
       EPR_BACKEND_URL: http://epr-backend:3001
-      ANALYTICS_CONTAINER_ID: GTM-TEST0000
-      ANALYTICS_ENABLED: true
-      ANALYTICS_MEASUREMENT_ID: G-TEST000000
       FEATURE_FLAG_MARKET_INSIGHTS: true
       FEATURE_FLAG_REGULATOR_ACCESS: true
       FEATURE_FLAG_WASTE_RECORDS_DOWNLOAD: true
@@ -324,9 +324,9 @@ services:
       REG_ACCRED_MANAGE_LINK_SHOW_FROM: "2026-01-01T00:00"
       SESSION_CACHE_ENGINE: redis
       USE_SINGLE_INSTANCE_CACHE: true
+      WASTE_ORGANISATIONS_API_PASSWORD: testpassword
       WASTE_ORGANISATIONS_API_URL: http://wire-mock:8080/waste-organisations/organisations
       WASTE_ORGANISATIONS_API_USERNAME: testuser
-      WASTE_ORGANISATIONS_API_PASSWORD: testpassword
     depends_on:
       defra-id-stub:
         condition: service_healthy
