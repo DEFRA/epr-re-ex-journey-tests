@@ -251,8 +251,8 @@ test.describe('A regulator reading a registration @regulator', () => {
       /^\d{1,3}(,\d{3})*\.\d{2}$/
     )
 
-    expect(accreditationSummary['Current tonnage band']).toMatch(
-      /^(Up to [\d,]+|Over 10,000) tonnes$/
+    expect(accreditationSummary['Current tonnage band']).toBe(
+      seeded.tonnageBand
     )
 
     // The seed's summary log and the registration's records, offered as files.
@@ -481,6 +481,20 @@ test.describe('A regulator reading a registration @regulator', () => {
     expect(cancellationRow.get('Tonnage')).toBe(
       `${seeded.cancellationPrnTonnage}`
     )
+
+    // The note awaiting cancellation counts as issued until it is cancelled.
+    const issuedTonnage = seeded.cancellationPrnTonnage
+    const potentialTonnage = issuedTonnage + seeded.prnTonnage
+    const remainingTonnage = (
+      seeded.tonnageBandLimit - potentialTonnage
+    ).toLocaleString('en-GB')
+
+    expect(await prnsPage.tonnageSummary()).toStrictEqual({
+      'Current tonnage band': seeded.tonnageBand,
+      'Tonnage issued subtotal': `${issuedTonnage}`,
+      'Awaiting authorisation': `${seeded.prnTonnage}`,
+      'Potential issued total': `${potentialTonnage} (Remaining: ${remainingTonnage})`
+    })
 
     expect(await prnsPage.changeControlCount()).toBe(0)
 
