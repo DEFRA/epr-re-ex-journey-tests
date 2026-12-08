@@ -12,6 +12,7 @@ import { generateNumbers } from '../../support/reg-acc-number.js'
 import { createSubmittedReport } from '../../support/seeding/reports.js'
 import { parseCsvRows } from '../../support/csv.js'
 import { checkAccessibility } from '../../support/accessibility.js'
+import { currentYear } from '../../support/date.js'
 
 // Matches the fixed abbreviation list the backend's compliance-reporting-periods
 // uses to build the CSV's dynamic "<Mon> Report" column headers.
@@ -82,7 +83,7 @@ test.describe('Public Register page', () => {
     await checkAccessibility(page, 'Public register')
     await publicRegisterPage.downloadPublicRegisterButton.click()
 
-    const csv = await publicRegisterPage.fetchCsv()
+    const csv = await publicRegisterPage.fetchCsv(currentYear())
     expect(csv.status).toEqual(200)
     expect(csv.contentType).toContain('text/csv')
     expect(csv.contentDisposition).toContain('attachment')
