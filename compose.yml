@@ -319,8 +319,8 @@ services:
       FEATURE_FLAG_WASTE_RECORDS_DOWNLOAD: true
       NODE_ENV: development
       PORT: 3000
-      REAPPLY_ACCREDITATION_BASE_URL: https://epr-register-enrol-frontend.dev.cdp-int.defra.cloud
-      MANAGE_LINK_SHOW_FROM: "2026-01-01T00:00"
+      REG_ACCRED_BASE_URL: https://epr-register-enrol-frontend.dev.cdp-int.defra.cloud
+      REG_ACCRED_MANAGE_LINK_SHOW_FROM: "2026-01-01T00:00"
       REDIS_HOST: redis
       SESSION_CACHE_ENGINE: redis
       USE_SINGLE_INSTANCE_CACHE: true
