@@ -277,6 +277,23 @@ export async function amendMigratedOrganisation(refNo, amend) {
 }
 
 /**
+ * Starts the organisation's first registration on 1 January last year, so
+ * that it is approved in both last year and this year.
+ *
+ * @param {string} refNo
+ */
+export async function registerSinceLastYear(refNo) {
+  const validFrom = `${currentYear() - 1}-01-01`
+  await amendMigratedOrganisation(refNo, (data) => {
+    data.registrations[0].validFrom = validFrom
+    data.registrations[0].statusHistory = [
+      { status: 'created', updatedAt: seededCreatedOn(validFrom) },
+      { status: 'approved', updatedAt: validFrom }
+    ]
+  })
+}
+
+/**
  * Approves one registration of a migrated organisation, with the accreditation
  * applied for beside it, where updateMigratedOrganisation approves them all at
  * once. The organisation is approved with its first registration. Indices are
