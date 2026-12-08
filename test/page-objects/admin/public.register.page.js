@@ -13,7 +13,7 @@ class PublicRegisterPage extends AdminPage {
   }
 
   /** @param {number} year */
-  async fetchCsv(year) {
+  async fetchCsvForYear(year) {
     return super.fetchCsv(
       `/public-register?year=${year}`,
       '#main-content form[method="POST"]'

@@ -83,7 +83,7 @@ test.describe('Public Register page', () => {
     await checkAccessibility(page, 'Public register')
     await publicRegisterPage.downloadPublicRegisterButton.click()
 
-    const csv = await publicRegisterPage.fetchCsv(currentYear())
+    const csv = await publicRegisterPage.fetchCsvForYear(currentYear())
     expect(csv.status).toEqual(200)
     expect(csv.contentType).toContain('text/csv')
     expect(csv.contentDisposition).toContain('attachment')
