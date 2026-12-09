@@ -1049,6 +1049,45 @@ export async function updateRegistrationStatus(orgId, newStatus) {
 }
 
 /**
+ * A linked organisation holding one approved registration, accredited unless
+ * `withoutAccreditation`.
+ *
+ * @param {{
+ *   material: string,
+ *   materialSuffix: string,
+ *   wasteProcessingType: 'exporter' | 'reprocessor',
+ *   withoutAccreditation?: boolean
+ * }} options
+ */
+export async function seedApprovedRegistration({
+  material,
+  materialSuffix,
+  wasteProcessingType,
+  withoutAccreditation = false
+}) {
+  const { regNumber, accNumber } = generateNumbers({
+    wasteProcessingType,
+    materialSuffix
+  })
+
+  const organisationDetails = await createLinkedOrganisation([
+    {
+      material,
+      wasteProcessingType:
+        wasteProcessingType === 'exporter' ? 'Exporter' : 'Reprocessor',
+      withoutAccreditation
+    }
+  ])
+
+  const migrationResponse = await updateMigratedOrganisation(
+    organisationDetails.refNo,
+    [{ regNumber, accNumber, status: 'approved', withoutAccreditation }]
+  )
+
+  return { organisationDetails, migrationResponse, regNumber, accNumber }
+}
+
+/**
  * Seeds overseas site records and links them to an exporter registration.
  * Creates a single approved overseas site, then maps a 3-digit ORS key
  * on the specified registration so that ORS waste balance

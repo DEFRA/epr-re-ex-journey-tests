@@ -8,6 +8,7 @@ import { OrsUploadPage } from 'page-objects/admin/ors.upload.page'
 import {
   createLinkedOrganisation,
   registerSinceLastYear,
+  seedApprovedRegistration,
   updateMigratedOrganisation
 } from '../../support/seeding/organisation.js'
 import {
@@ -49,20 +50,15 @@ test.describe('ORS upload flow @orsUpload', () => {
     const loginPage = new AdminLoginPage(page)
     const orsUploadPage = new OrsUploadPage(page)
 
-    const { orgId, refNo } = await createLinkedOrganisation([
-      { material: 'Paper or board (R3)', wasteProcessingType: 'Exporter' }
-    ])
-
-    const { regNumber: registrationNumber, accNumber: accreditationNumber } =
-      generateNumbers({ wasteProcessingType: 'exporter', materialSuffix: 'PA' })
-
-    await updateMigratedOrganisation(refNo, [
-      {
-        regNumber: registrationNumber,
-        accNumber: accreditationNumber,
-        status: 'approved'
-      }
-    ])
+    const {
+      organisationDetails: { orgId, refNo },
+      regNumber: registrationNumber,
+      accNumber: accreditationNumber
+    } = await seedApprovedRegistration({
+      material: 'Paper or board (R3)',
+      materialSuffix: 'PA',
+      wasteProcessingType: 'exporter'
+    })
     await registerSinceLastYear(refNo)
 
     const workbookPath = path.join(os.tmpdir(), `ors-test-${orgId}.xlsx`)
