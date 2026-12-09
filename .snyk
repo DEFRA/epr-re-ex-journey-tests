@@ -42,3 +42,69 @@ ignore:
           own run wrote. Fix is parse5 8.1.1 and no 7.x release is patched.
           Test-only BrowserStack tooling, not a production path.
         expires: 2027-02-23T00:00:00.000Z
+  'SNYK-JS-GLOB-23745862':
+    - 'exceljs > *':
+        reason: >-
+          Absolute ignore pattern mis-parsed when the root path contains
+          braces, in glob 7 reached only through exceljs (archiver-utils and
+          unzipper > fstream > rimraf). No 7.x release is patched and exceljs
+          cannot take glob 14. These callers pass no absolute ignore patterns.
+          Test-only spreadsheet generators, not a production path.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-CSSWHAT-24019606':
+    - 'browserstack-node-sdk > *':
+        reason: &cheerio-pinned >-
+          Reached only through browserstack-node-sdk > cheerio 1.0.0-rc.11,
+          which the SDK pins exactly and which needs css-what ^6 and domutils
+          ^3; the fixes are css-what 8 and domutils 4. The SDK parses only the
+          HTML report files its own run wrote. Test-only BrowserStack tooling,
+          not a production path.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-CSSWHAT-24019615':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-CSSWHAT-24019618':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745866':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745867':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745869':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745872':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745877':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745880':
+    - 'browserstack-node-sdk > *':
+        reason: *cheerio-pinned
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-NODEFETCH-23982455':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Low-severity issue in node-fetch with no patched release in either
+          the 2.x or 3.x line, reached only through browserstack-node-sdk's
+          Google Cloud and Kubernetes clients. Test-only BrowserStack tooling,
+          not a production path.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-PROTOBUFJS-23786811':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Output-encoding issue in protobufjs with no patched release (7.6.6,
+          the latest 7.x, is still flagged), reached only through
+          browserstack-node-sdk's gRPC and Google Cloud clients. Test-only
+          BrowserStack tooling, not a production path.
+        expires: 2027-03-09T00:00:00.000Z
