@@ -1,12 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { DashboardPage } from 'page-objects/dashboard.page.js'
 import { WasteRecordsPage } from 'page-objects/waste.records.page.js'
-import {
-  createLinkedOrganisation,
-  updateMigratedOrganisation
-} from '~/test/support/seeding/organisation.js'
+import { seedApprovedRegistration } from '~/test/support/seeding/organisation.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
-import { generateNumbers } from '~/test/support/reg-acc-number.js'
 import config from '~/test/config/config.js'
 
 // The stack sets the switch-over in the past, so both material pages offer the
@@ -14,35 +10,6 @@ import config from '~/test/config/config.js'
 // asserted rather than followed.
 
 const manageLink = 'Manage your registration and accreditation'
-
-/**
- * @param {{ withoutAccreditation: boolean }} options
- */
-const seedAluminiumExporter = async ({ withoutAccreditation }) => {
-  const { regNumber, accNumber } = generateNumbers({
-    wasteProcessingType: 'exporter',
-    materialSuffix: 'AL'
-  })
-
-  const organisationDetails = await createLinkedOrganisation([
-    {
-      material: 'Aluminium (R4)',
-      wasteProcessingType: 'Exporter',
-      withoutAccreditation
-    }
-  ])
-
-  const migrationResponse = await updateMigratedOrganisation(
-    organisationDetails.refNo,
-    [
-      withoutAccreditation
-        ? { regNumber, status: 'approved', withoutAccreditation }
-        : { regNumber, accNumber, status: 'approved' }
-    ]
-  )
-
-  return { organisationDetails, migrationResponse, regNumber }
-}
 
 test.describe('Manage registration and accreditation link @manageLink', () => {
   for (const { page: materialPage, withoutAccreditation } of [
@@ -54,7 +21,12 @@ test.describe('Manage registration and accreditation link @manageLink', () => {
     }) => {
       const dashboardPage = new DashboardPage(page)
       const { organisationDetails, migrationResponse, regNumber } =
-        await seedAluminiumExporter({ withoutAccreditation })
+        await seedApprovedRegistration({
+          material: 'Aluminium (R4)',
+          materialSuffix: 'AL',
+          wasteProcessingType: 'exporter',
+          withoutAccreditation
+        })
 
       await createLinkAndLogin(
         page,
