@@ -251,6 +251,10 @@ test.describe('A regulator reading a registration @regulator', () => {
       /^\d{1,3}(,\d{3})*\.\d{2}$/
     )
 
+    expect(accreditationSummary['Current tonnage band']).toBe(
+      seeded.tonnageBand
+    )
+
     // The seed's summary log and the registration's records, offered as files.
     expect(accreditationSummary['Latest summary log']).toBe('Download')
     expect(accreditationSummary['Latest waste record CSV']).toBe('Download')
@@ -263,6 +267,7 @@ test.describe('A regulator reading a registration @regulator', () => {
       'Accreditation status',
       'Accreditation number',
       'Waste balance available (tonnes)',
+      'Current tonnage band',
       'Latest summary log',
       'Latest waste record CSV'
     ])
@@ -476,6 +481,20 @@ test.describe('A regulator reading a registration @regulator', () => {
     expect(cancellationRow.get('Tonnage')).toBe(
       `${seeded.cancellationPrnTonnage}`
     )
+
+    // The note awaiting cancellation counts as issued until it is cancelled.
+    const issuedTonnage = seeded.cancellationPrnTonnage
+    const potentialTonnage = issuedTonnage + seeded.prnTonnage
+    const remainingTonnage = (
+      seeded.tonnageBandLimit - potentialTonnage
+    ).toLocaleString('en-GB')
+
+    expect(await prnsPage.tonnageSummary()).toStrictEqual({
+      'Current tonnage band': seeded.tonnageBand,
+      'Tonnage issued subtotal': `${issuedTonnage}`,
+      'Awaiting authorisation': `${seeded.prnTonnage}`,
+      'Potential issued total': `${potentialTonnage} (Remaining: ${remainingTonnage})`
+    })
 
     expect(await prnsPage.changeControlCount()).toBe(0)
 
