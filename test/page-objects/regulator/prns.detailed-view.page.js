@@ -22,6 +22,17 @@ class PrnsDetailedViewPage extends PRNDashboardPage {
   }
 
   /**
+   * @returns {Promise<Record<string, string>>}
+   */
+  async tonnageSummary() {
+    return this.toDataMap(
+      this.page.locator(
+        '#main-content [data-testid="tonnage-summary"] .govuk-summary-list__row'
+      )
+    )
+  }
+
+  /**
    * @returns {Promise<number>}
    */
   async changeControlCount() {
