@@ -7,6 +7,7 @@ import {
   seedAccreditedInConsecutiveYears,
   seedOverseasSites
 } from '~/test/support/seeding/organisation.js'
+import { SEEDED_ORS_ID } from '~/test/support/overseas-site.js'
 import { generateSpreadsheetData } from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { createPrnDetails } from '~/test/support/fixtures.js'
@@ -46,7 +47,7 @@ const exportedTonnes = (tonnage, datedOn) => ({
         DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
         WAS_THE_WASTE_REFUSED: 'No',
         WAS_THE_WASTE_STOPPED: 'No',
-        OSR_ID: 100,
+        OSR_ID: SEEDED_ORS_ID,
         TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: tonnage,
         ...(datedOn && {
           DATE_RECEIVED_FOR_EXPORT: datedOn,

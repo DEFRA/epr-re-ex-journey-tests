@@ -39,6 +39,7 @@ import { isDecemberWasteWindowOpen } from '../support/december-waste-window.js'
 import { WASTE_BALANCE_POOL } from '../support/waste-balance-pool.js'
 import { defraIdStub } from '../support/defra-id-stub.js'
 import { generateNumbers } from '../support/reg-acc-number.js'
+import { SEEDED_ORS_ID } from '../support/overseas-site.js'
 
 // The exporter discards two drafts, creates and deletes a PERN, then takes
 // three more through issue and cancellation: longer than the suite's
@@ -143,7 +144,7 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
               DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
               WAS_THE_WASTE_REFUSED: 'No',
               WAS_THE_WASTE_STOPPED: 'No',
-              OSR_ID: 100,
+              OSR_ID: SEEDED_ORS_ID,
               TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: 1000,
               // A load received in December goes to the December pool, but
               // this journey raises from the ordinary one.
