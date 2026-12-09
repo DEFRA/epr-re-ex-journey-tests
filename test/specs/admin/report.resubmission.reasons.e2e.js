@@ -57,15 +57,15 @@ test.describe('Report resubmission reasons', () => {
 
     // The restating summary log adds waste received rows the report lacked.
     const wasteReceived = await reasonsPage.getSectionRows('Waste received')
-    const addedTonnage = wasteReceived.find(
-      (row) =>
-        row['Row ID'] === '1000' &&
-        row.Change === 'Added' &&
-        row.Field.includes('TONNAGE_RECEIVED_FOR_RECYCLING')
+    expect(wasteReceived).toContainEqual(
+      expect.objectContaining({
+        'Row ID': '1000',
+        Change: 'Added',
+        Field: expect.stringContaining('TONNAGE_RECEIVED_FOR_RECYCLING'),
+        Before: '',
+        After: '8.65'
+      })
     )
-    expect(addedTonnage).toBeDefined()
-    expect(addedTonnage.Before).toEqual('')
-    expect(addedTonnage.After).toEqual('8.65')
 
     const { filename, rows } = await reasonsPage.downloadCsv()
     expect(filename).toEqual(
