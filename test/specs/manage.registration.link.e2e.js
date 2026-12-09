@@ -7,6 +7,7 @@ import {
 } from '~/test/support/seeding/organisation.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { generateNumbers } from '~/test/support/reg-acc-number.js'
+import config from '~/test/config/config.js'
 
 // The stack sets the switch-over in the past, so both material pages offer the
 // manage link. It points at WS2, which is not in this stack, so the link is
@@ -68,11 +69,12 @@ test.describe('Manage registration and accreditation link @manageLink', () => {
         'contact your regulator'
       ])
 
-      const href = await box
-        .getByRole('link', { name: manageLink })
-        .getAttribute('href')
-      expect(new URL(href).pathname).toBe(
-        `/manage/${organisationDetails.orgId}/${regNumber}/aluminium`
+      await expect(box.getByRole('link', { name: manageLink })).toHaveAttribute(
+        'href',
+        new URL(
+          `/manage/${organisationDetails.orgId}/${regNumber}/aluminium`,
+          config.regAccredUri
+        ).href
       )
     })
   }
