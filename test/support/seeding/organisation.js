@@ -11,6 +11,7 @@ import { SEEDED_ORS_ID } from '../overseas-site.js'
 import {
   generateAccNumber,
   generateNumbers,
+  generateRegNumber,
   isExporterNumber
 } from '../reg-acc-number.js'
 import { accreditationPath } from './natural-key-paths.js'
@@ -675,7 +676,10 @@ export async function seedAccreditedInConsecutiveYears(
   const organisationDetails = await createLinkedOrganisation([
     { material, wasteProcessingType }
   ])
-  const { email } = await updateMigratedOrganisation(
+  const {
+    email,
+    registrationIds: [registrationId]
+  } = await updateMigratedOrganisation(
     organisationDetails.refNo,
     [
       {
@@ -704,7 +708,64 @@ export async function seedAccreditedInConsecutiveYears(
     accNumbers[year] = accreditationNumber
   }
 
-  return { organisationDetails, email, regNumber, years, accNumbers }
+  return {
+    organisationDetails,
+    email,
+    regNumber,
+    registrationId,
+    years,
+    accNumbers
+  }
+}
+
+/**
+ * Seeds an organisation with one registration, approved from `firstYear` and
+ * registered-only in it and the year after. Pinned to the years given, rather
+ * than to the clock, as `seedAccreditedInConsecutiveYears` is.
+ *
+ * @param {number} firstYear
+ * @param {{
+ *   material: string,
+ *   wasteProcessingType: 'Reprocessor' | 'Exporter',
+ *   numbering: {wasteProcessingType: import('../reg-acc-number.js').ProcessingType, materialSuffix: string},
+ *   reprocessingType?: 'input' | 'output'
+ * }} registration
+ */
+export async function seedRegisteredOnlyInConsecutiveYears(
+  firstYear,
+  { material, wasteProcessingType, numbering, reprocessingType }
+) {
+  const regNumber = generateRegNumber({
+    ...numbering,
+    year: String(firstYear).slice(-2)
+  })
+  const organisationDetails = await createLinkedOrganisation([
+    { material, wasteProcessingType, withoutAccreditation: true }
+  ])
+  const {
+    email,
+    registrationIds: [registrationId]
+  } = await updateMigratedOrganisation(
+    organisationDetails.refNo,
+    [
+      {
+        regNumber,
+        status: 'approved',
+        withoutAccreditation: true,
+        ...(reprocessingType && { reprocessingType })
+      }
+    ],
+    undefined,
+    `${firstYear}-01-01`
+  )
+
+  return {
+    organisationDetails,
+    email,
+    regNumber,
+    registrationId,
+    years: [firstYear, firstYear + 1]
+  }
 }
 
 /**
