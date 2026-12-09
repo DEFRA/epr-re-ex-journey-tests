@@ -25,6 +25,11 @@ const NOT_REFUSED_OR_STOPPED = {
   DATE_THE_REFUSED_STOPPED_WASTE_REPATRIATED: ''
 }
 
+const ACCREDITED_WOOD = /** @type {const} */ ({
+  wasteProcessingType: 'exporter',
+  materialSuffix: 'WO'
+})
+
 const EXAMPLES = [
   {
     kind: 'Accredited',
@@ -32,12 +37,12 @@ const EXAMPLES = [
       const seeded = await seedAccreditedInConsecutiveYears(PREVIOUS, {
         material: 'Wood (R3)',
         wasteProcessingType: 'Exporter',
-        numbering: { wasteProcessingType: 'exporter', materialSuffix: 'WO' }
+        numbering: ACCREDITED_WOOD
       })
       const accNumber = seeded.accNumbers[PREVIOUS]
       return { ...seeded, accNumber, streamNumber: accNumber }
     },
-    numbering: { wasteProcessingType: 'exporter', materialSuffix: 'WO' },
+    numbering: ACCREDITED_WOOD,
     worksheet: 'Exported (sections 1, 2 and 3)',
     incompleteLoad: {
       rowId: 1000,

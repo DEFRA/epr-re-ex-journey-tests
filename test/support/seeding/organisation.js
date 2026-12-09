@@ -727,13 +727,12 @@ export async function seedAccreditedInConsecutiveYears(
  * @param {{
  *   material: string,
  *   wasteProcessingType: 'Reprocessor' | 'Exporter',
- *   numbering: {wasteProcessingType: import('../reg-acc-number.js').ProcessingType, materialSuffix: string},
- *   reprocessingType?: 'input' | 'output'
+ *   numbering: {wasteProcessingType: import('../reg-acc-number.js').ProcessingType, materialSuffix: string}
  * }} registration
  */
 export async function seedRegisteredOnlyInConsecutiveYears(
   firstYear,
-  { material, wasteProcessingType, numbering, reprocessingType }
+  { material, wasteProcessingType, numbering }
 ) {
   const regNumber = generateRegNumber({
     ...numbering,
@@ -747,14 +746,7 @@ export async function seedRegisteredOnlyInConsecutiveYears(
     registrationIds: [registrationId]
   } = await updateMigratedOrganisation(
     organisationDetails.refNo,
-    [
-      {
-        regNumber,
-        status: 'approved',
-        withoutAccreditation: true,
-        ...(reprocessingType && { reprocessingType })
-      }
-    ],
+    [{ regNumber, status: 'approved', withoutAccreditation: true }],
     undefined,
     `${firstYear}-01-01`
   )
