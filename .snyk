@@ -42,3 +42,87 @@ ignore:
           own run wrote. Fix is parse5 8.1.1 and no 7.x release is patched.
           Test-only BrowserStack tooling, not a production path.
         expires: 2027-02-23T00:00:00.000Z
+  'SNYK-JS-GLOB-23745862':
+    - 'exceljs > *':
+        reason: >-
+          Test-only spreadsheet generators. glob 7 via exceljs; no 7.x patch
+          and exceljs cannot take glob 14. Callers pass no absolute ignore
+          patterns. Remove when exceljs drops glob 7.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-CSSWHAT-24019606':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. css-what 6 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is css-what 8. Selectors come from the SDK,
+          not test input. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-CSSWHAT-24019615':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. css-what 6 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is css-what 8. Selectors come from the SDK,
+          not test input. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-CSSWHAT-24019618':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. css-what 6 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is css-what 8. Selectors come from the SDK,
+          not test input. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745866':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
+          own run wrote. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745867':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
+          own run wrote. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745869':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
+          own run wrote. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745872':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
+          own run wrote. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745877':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
+          own run wrote. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-DOMUTILS-23745880':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
+          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
+          own run wrote. Remove when the SDK drops cheerio rc.11.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-NODEFETCH-23982455':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. Low-severity node-fetch issue with no
+          patched release in 2.x or 3.x, via the SDK's Google Cloud and
+          Kubernetes clients. Remove when a patched node-fetch ships.
+        expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-PROTOBUFJS-23786811':
+    - 'browserstack-node-sdk > *':
+        reason: >-
+          Test-only BrowserStack tooling. protobufjs output-encoding issue with
+          no patched release in any line (Snyk flags all versions, 8.x too),
+          via the SDK's gRPC clients. Remove when a patched protobufjs ships.
+        expires: 2027-03-09T00:00:00.000Z
