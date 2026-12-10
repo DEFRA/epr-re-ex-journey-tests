@@ -56,7 +56,7 @@ test.describe('Registration overview - multiple submissions per period', () => {
     await registrationOverviewPage.viewYear(RESTATED_PERIOD.year)
 
     // The restated period renders two rows: the submitted first submission
-    // and a requires_resubmission skeleton with nothing to view yet.
+    // and a requires_resubmission skeleton offering only View reasons.
     let reportsData = await registrationYearPage.getReportsTableData()
     let quarterOneRows = reportsData.filter(isQuarterOne2026)
     expect(quarterOneRows).toHaveLength(2)
@@ -78,7 +78,7 @@ test.describe('Registration overview - multiple submissions per period', () => {
       'Quarter 1 skeleton row'
     )
     expect(skeletonRow.status).toEqual('Requires resubmission')
-    expect(skeletonRow.links).toHaveLength(0)
+    expect(skeletonRow.links.map((link) => link.text)).toEqual(['View reasons'])
 
     // Statuses come from the backend periodStatus, rendered through the admin's
     // label map: an ended period with no report shows Due/Overdue (the calendar
