@@ -6,6 +6,13 @@ class ReportResubmissionReasonsPage extends AdminPage {
     return this.page.locator('#main-content').innerText()
   }
 
+  /** The "View summary log" link beside the sentence naming the flagging upload. */
+  flaggingSummaryLogLink() {
+    return this.page
+      .locator('#main-content p', { hasText: 'changed figures in this report' })
+      .getByRole('link', { name: 'View summary log' })
+  }
+
   /**
    * @param {string} caption - the section title, e.g. 'Waste received'
    * @returns {Promise<Record<string, string>[]>} one record per row, keyed by column
@@ -39,7 +46,10 @@ class ReportResubmissionReasonsPage extends AdminPage {
     if (failure) {
       throw new Error(`CSV download failed: ${failure}`)
     }
-    return { filename, rows: parseCsvBody(body.toString('utf8')) }
+    return {
+      filename,
+      rows: parseCsvBody(body.toString('utf8').replace(/^\uFEFF/, ''))
+    }
   }
 }
 

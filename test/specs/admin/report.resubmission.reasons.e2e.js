@@ -55,6 +55,12 @@ test.describe('Report resubmission reasons', () => {
     )
     expect(mainText).toContain('What has changed since it was submitted')
 
+    // The link only shows when the backend resolves the flagging upload.
+    await expect(reasonsPage.flaggingSummaryLogLink()).toHaveAttribute(
+      'href',
+      /\/summary-logs\/[^/]+$/
+    )
+
     // The restating summary log adds waste received rows the report lacked.
     const wasteReceived = await reasonsPage.getSectionRows('Waste received')
     expect(wasteReceived).toContainEqual(
