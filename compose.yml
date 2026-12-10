@@ -177,7 +177,7 @@ services:
   # Simulates Entra ID (Microsoft) sign-in: used for epr-backend's
   # service-to-service auth and for epr-re-ex-admin-frontend's browser login.
   entra-stub:
-    image: defradigital/epr-re-ex-entra-stub:0.199.0@sha256:9a9cf70e5b22fd0d87cafbb04ce314223ff7b371e5c38ed447832611ebd60a68
+    image: defradigital/epr-re-ex-entra-stub:0.208.0@sha256:6c18e64c8c38c6900fa9780e310227b1ede92dc046271c136c5af131b0e94d03
     networks:
       - cdp-tenant
     ports:
