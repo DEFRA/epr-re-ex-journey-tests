@@ -9,17 +9,15 @@ import { ReportSupportingInformationPage } from 'page-objects/reports/report.sup
 import { ReportsPage } from 'page-objects/reports/reports.page.js'
 import { TonnesNotExportedPage } from '../page-objects/reports/tonnes.not.exported.page.js'
 import {
-  createLinkedOrganisation,
   reportsLandingHasNoClosedPeriod,
-  seedOverseasSites,
-  updateMigratedOrganisation
+  seedApprovedRegistration,
+  seedOverseasSites
 } from '../support/seeding/organisation.js'
 import { unsubmitReport } from '../support/seeding/reports.js'
 import {
   registrationStartYear,
   submitSummaryLogContent
 } from '../support/seeding/summary-logs.js'
-import { generateRegNumber } from '../support/reg-acc-number.js'
 import { summaryLogContentNumbered } from '../support/spreadsheet/summarylogs-content-generator.js'
 import {
   checkBodyText,
@@ -60,29 +58,13 @@ async function uploadAndNavigateToReports(
 }
 
 async function setupRegisteredOnlyExporter(page) {
-  const regNumber = generateRegNumber({
-    wasteProcessingType: 'exporter',
-    materialSuffix: 'PA'
-  })
-
-  const organisationDetails = await createLinkedOrganisation([
-    {
+  const { organisationDetails, migrationResponse, regNumber } =
+    await seedApprovedRegistration({
       material: 'Paper or board (R3)',
-      wasteProcessingType: 'Exporter',
+      materialSuffix: 'PA',
+      wasteProcessingType: 'exporter',
       withoutAccreditation: true
-    }
-  ])
-
-  const migrationResponse = await updateMigratedOrganisation(
-    organisationDetails.refNo,
-    [
-      {
-        regNumber,
-        status: 'approved',
-        withoutAccreditation: true
-      }
-    ]
-  )
+    })
 
   const user = await createLinkAndLogin(
     page,

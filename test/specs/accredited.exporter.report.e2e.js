@@ -10,17 +10,15 @@ import { ReportSupportingInformationPage } from 'page-objects/reports/report.sup
 import { ReportCheckAnswersPage } from 'page-objects/reports/report.check.answers.page.js'
 import { ConfirmDeleteReportPage } from '../page-objects/confirm.delete.report.page.js'
 import {
-  createLinkedOrganisation,
   reportsLandingHasNoClosedPeriod,
-  seedOverseasSites,
-  updateMigratedOrganisation
+  seedApprovedRegistration,
+  seedOverseasSites
 } from '../support/seeding/organisation.js'
 import { unsubmitReport } from '../support/seeding/reports.js'
 import {
   registrationStartYear,
   submitSummaryLogContent
 } from '../support/seeding/summary-logs.js'
-import { generateNumbers } from '../support/reg-acc-number.js'
 import { summaryLogContentNumbered } from '../support/spreadsheet/summarylogs-content-generator.js'
 import { checkBodyText } from '../support/checks.js'
 import { defraIdStub } from '../support/defra-id-stub.js'
@@ -66,28 +64,12 @@ test.describe('Accredited exporter report flow @accreditedExporter', () => {
       new MonthlyReportDraftDeclarationPage(page)
     const reportSubmittedPage = new ReportSubmittedPage(page)
 
-    const { regNumber, accNumber } = generateNumbers({
-      wasteProcessingType: 'exporter',
-      materialSuffix: 'PA'
-    })
-
-    const organisationDetails = await createLinkedOrganisation([
-      {
+    const { organisationDetails, migrationResponse, regNumber, accNumber } =
+      await seedApprovedRegistration({
         material: 'Paper or board (R3)',
-        wasteProcessingType: 'Exporter'
-      }
-    ])
-
-    const migrationResponse = await updateMigratedOrganisation(
-      organisationDetails.refNo,
-      [
-        {
-          regNumber,
-          accNumber,
-          status: 'approved'
-        }
-      ]
-    )
+        materialSuffix: 'PA',
+        wasteProcessingType: 'exporter'
+      })
 
     await seedOverseasSites(organisationDetails.refNo)
 

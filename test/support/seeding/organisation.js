@@ -7,7 +7,12 @@ import { AuthClient } from '../auth.js'
 import { trackCreatedOrgId } from '../cleanup-tracker.js'
 import { accreditationEndFor, currentYear, latestOpenYear } from '../date.js'
 import { MATERIALS } from '../materials.js'
-import { generateAccNumber, generateNumbers } from '../reg-acc-number.js'
+import { SEEDED_ORS_ID } from '../overseas-site.js'
+import {
+  generateAccNumber,
+  generateNumbers,
+  isExporterNumber
+} from '../reg-acc-number.js'
 import { accreditationPath } from './natural-key-paths.js'
 import {
   assertSuccessResponse,
@@ -272,6 +277,23 @@ export async function amendMigratedOrganisation(refNo, amend) {
 }
 
 /**
+ * Starts the organisation's first registration on 1 January last year, so
+ * that it is approved in both last year and this year.
+ *
+ * @param {string} refNo
+ */
+export async function registerSinceLastYear(refNo) {
+  const validFrom = `${currentYear() - 1}-01-01`
+  await amendMigratedOrganisation(refNo, (data) => {
+    data.registrations[0].validFrom = validFrom
+    data.registrations[0].statusHistory = [
+      { status: 'created', updatedAt: seededCreatedOn(validFrom) },
+      { status: 'approved', updatedAt: validFrom }
+    ]
+  })
+}
+
+/**
  * Approves one registration of a migrated organisation, with the accreditation
  * applied for beside it, where updateMigratedOrganisation approves them all at
  * once. The organisation is approved with its first registration. Indices are
@@ -496,12 +518,15 @@ async function assertOrganisationYears(organisationNumber, expected) {
  *   the organisation and its registration the accreditation is for
  * @param {number} year
  * @param {{wasteProcessingType?: import('../reg-acc-number.js').ProcessingType, materialSuffix?: string}} [numbering] - the registration's own, so the number reads as its accreditation's
+ * @param {{orsIds?: number[]}} [sites] - an exporter's overseas sites, where
+ *   they differ from the seeded one
  * @returns {Promise<{accreditationNumber: string}>}
  */
 export async function seedExternalAccreditation(
   { organisationNumber, registrationNumber },
   year,
-  { wasteProcessingType = 'reprocessor', materialSuffix = 'PA' } = {}
+  { wasteProcessingType = 'reprocessor', materialSuffix = 'PA' } = {},
+  { orsIds } = {}
 ) {
   const accreditationNumber = generateAccNumber({
     wasteProcessingType,
@@ -512,46 +537,91 @@ export async function seedExternalAccreditation(
     organisationNumber,
     registrationNumber,
     year,
-    accreditationNumber
+    accreditationNumber,
+    orsIds
   })
 
   return { accreditationNumber }
 }
 
 /**
- * Puts a year's accreditation in the registration service, replacing its whole
- * status timeline with the one status given.
+ * A year's accreditation as a spec seeds it, where `from` is the ISO date its
+ * one status took effect.
  *
- * @param {{
+ * @typedef {{
  *   organisationNumber: number | string,
  *   registrationNumber: string,
  *   year: number,
  *   accreditationNumber: string,
  *   status?: string,
  *   from?: string,
- *   tonnageBand?: string
- * }} accreditation - `from` is the ISO date the status took effect
+ *   tonnageBand?: string,
+ *   orsIds?: number[]
+ * }} SeededExternalAccreditation
  */
-async function putExternalAccreditation({
+
+/**
+ * The body the external-accreditations dev route takes.
+ *
+ * @typedef {{
+ *   organisationNumber: string,
+ *   accreditationNumber: string,
+ *   prnIssuance: { tonnageBand: string },
+ *   status: { lastUpdatedAt: string, timeline: { status: string, at: string }[] },
+ *   overseasSites?: Record<string, { status: 'approved', approvedOn: string }>
+ * }} ExternalAccreditationDocument
+ */
+
+/**
+ * The document the external-accreditations dev route takes for a year's
+ * accreditation, its whole status timeline replaced with the one status given.
+ * An exporter's accreditation carries an overseas site for each of `orsIds`,
+ * or the seeded one, each approved from 1 January of the year, since the
+ * backend drops a 2027 exporter's accreditation that lists no sites. The route
+ * replaces the whole document, so every status change sends the sites again.
+ *
+ * @param {SeededExternalAccreditation} accreditation
+ * @returns {ExternalAccreditationDocument}
+ */
+export function externalAccreditationDocument({
   organisationNumber,
   registrationNumber,
   year,
   accreditationNumber,
   status = 'approved',
   from = `${year}-01-01`,
-  tonnageBand = 'up_to_500'
+  tonnageBand = 'up_to_500',
+  orsIds = [SEEDED_ORS_ID]
 }) {
   const at = new Date(from).toISOString()
+  return {
+    organisationNumber: String(organisationNumber),
+    accreditationNumber,
+    prnIssuance: { tonnageBand },
+    status: { lastUpdatedAt: at, timeline: [{ status, at }] },
+    ...(isExporterNumber(registrationNumber) && {
+      overseasSites: Object.fromEntries(
+        orsIds.map((orsId) => [
+          String(orsId),
+          { status: 'approved', approvedOn: `${year}-01-01` }
+        ])
+      )
+    })
+  }
+}
+
+/**
+ * Puts a year's accreditation in the external-accreditations collection.
+ *
+ * @param {SeededExternalAccreditation} accreditation
+ */
+async function putExternalAccreditation(accreditation) {
+  const { registrationNumber, year } = accreditation
   const path = `/v1/dev/external-accreditations/${registrationNumber}/${year}`
 
   const response = await new BaseAPI().put(
     path,
-    JSON.stringify({
-      organisationNumber: String(organisationNumber),
-      accreditationNumber,
-      prnIssuance: { tonnageBand },
-      status: { lastUpdatedAt: at, timeline: [{ status, at }] }
-    })
+    JSON.stringify(externalAccreditationDocument(accreditation))
   )
   await assertSuccessResponse(response, `PUT ${path}`)
 }
@@ -979,6 +1049,45 @@ export async function updateRegistrationStatus(orgId, newStatus) {
 }
 
 /**
+ * A linked organisation holding one approved registration, accredited unless
+ * `withoutAccreditation`.
+ *
+ * @param {{
+ *   material: string,
+ *   materialSuffix: string,
+ *   wasteProcessingType: 'exporter' | 'reprocessor',
+ *   withoutAccreditation?: boolean
+ * }} options
+ */
+export async function seedApprovedRegistration({
+  material,
+  materialSuffix,
+  wasteProcessingType,
+  withoutAccreditation = false
+}) {
+  const { regNumber, accNumber } = generateNumbers({
+    wasteProcessingType,
+    materialSuffix
+  })
+
+  const organisationDetails = await createLinkedOrganisation([
+    {
+      material,
+      wasteProcessingType:
+        wasteProcessingType === 'exporter' ? 'Exporter' : 'Reprocessor',
+      withoutAccreditation
+    }
+  ])
+
+  const migrationResponse = await updateMigratedOrganisation(
+    organisationDetails.refNo,
+    [{ regNumber, accNumber, status: 'approved', withoutAccreditation }]
+  )
+
+  return { organisationDetails, migrationResponse, regNumber, accNumber }
+}
+
+/**
  * Seeds overseas site records and links them to an exporter registration.
  * Creates a single approved overseas site, then maps a 3-digit ORS key
  * on the specified registration so that ORS waste balance
@@ -992,7 +1101,7 @@ export async function updateRegistrationStatus(orgId, newStatus) {
 export async function seedOverseasSites(
   orgRefNo,
   registrationIndices = [0],
-  orsIds = [100],
+  orsIds = [SEEDED_ORS_ID],
   validFrom = '2024-01-01'
 ) {
   const authClient = new AuthClient()

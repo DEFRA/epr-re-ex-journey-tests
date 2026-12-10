@@ -13,9 +13,8 @@ import { PRNViewPage } from 'page-objects/prn.view.page.js'
 import { DashboardPage } from '../page-objects/dashboard.page.js'
 import { WasteRecordsPage } from '../page-objects/waste.records.page.js'
 import {
-  seedOverseasSites,
-  createLinkedOrganisation,
-  updateMigratedOrganisation
+  seedApprovedRegistration,
+  seedOverseasSites
 } from '../support/seeding/organisation.js'
 import { externalAPICancelPrn } from '../support/seeding/prns.js'
 import {
@@ -38,7 +37,7 @@ import { checkWasteBalanceForWindow } from '../support/waste-balance-mode.js'
 import { isDecemberWasteWindowOpen } from '../support/december-waste-window.js'
 import { WASTE_BALANCE_POOL } from '../support/waste-balance-pool.js'
 import { defraIdStub } from '../support/defra-id-stub.js'
-import { generateNumbers } from '../support/reg-acc-number.js'
+import { SEEDED_ORS_ID } from '../support/overseas-site.js'
 
 // The exporter discards two drafts, creates and deletes a PERN, then takes
 // three more through issue and cancellation: longer than the suite's
@@ -91,27 +90,14 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
       prnCancelledPage = new PRNCancelledPage(currentPage)
     }
 
-    const { regNumber, accNumber } = generateNumbers({
-      wasteProcessingType: 'exporter',
-      materialSuffix: 'WO'
-    })
-
     const materialDesc = 'Wood'
 
-    const organisationDetails = await createLinkedOrganisation([
-      { material: 'Wood (R3)', wasteProcessingType: 'Exporter' }
-    ])
-
-    const migrationResponse = await updateMigratedOrganisation(
-      organisationDetails.refNo,
-      [
-        {
-          regNumber,
-          accNumber,
-          status: 'approved'
-        }
-      ]
-    )
+    const { organisationDetails, migrationResponse, regNumber, accNumber } =
+      await seedApprovedRegistration({
+        material: 'Wood (R3)',
+        materialSuffix: 'WO',
+        wasteProcessingType: 'exporter'
+      })
 
     await seedOverseasSites(organisationDetails.refNo)
 
@@ -143,7 +129,7 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
               DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
               WAS_THE_WASTE_REFUSED: 'No',
               WAS_THE_WASTE_STOPPED: 'No',
-              OSR_ID: 100,
+              OSR_ID: SEEDED_ORS_ID,
               TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: 1000,
               // A load received in December goes to the December pool, but
               // this journey raises from the ordinary one.
