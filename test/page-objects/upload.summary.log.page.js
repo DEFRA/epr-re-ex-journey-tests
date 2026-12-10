@@ -85,6 +85,14 @@ class UploadSummaryLogPage extends SummaryLogUploadActions {
   goToReportsButton() {
     return this.page.getByRole('button', { name: 'Go to reports', exact: true })
   }
+
+  // Found by its route, not its text: the copy is a placeholder until content
+  // design agrees it.
+  incompleteLoadsDownloadLink() {
+    return this.page.locator(
+      'a[href*="/incomplete-loads"][href$="/records.csv"]'
+    )
+  }
 }
 
 export { UploadSummaryLogPage }
