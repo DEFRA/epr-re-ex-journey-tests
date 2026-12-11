@@ -89,10 +89,9 @@ export function generateExportedRow(material, year) {
       '-' +
       faker.number.int({ min: 1000, max: 9999 }), // Bill of lading reference number
     BH:
-      'CDR-UK-HMRC-' +
-      faker.number.int({ min: 10000000, max: 99999999 }) +
-      '-' +
-      faker.number.int({ min: 100, max: 999 }), // Customs declaration form reference number
+      faker.number.int({ min: 10, max: 99 }) +
+      'GB' +
+      faker.string.alphanumeric({ length: 14, casing: 'upper' }), // Customs declaration form reference number
     BI: faker.company.name() + ' Limited', // Approved overseas reprocessor's site name
     BJ: reprocessorCountry.name + '-' + reprocessorCountry.code, // Approved overseas reprocessor's country
     BK: parseFloat(faker.number.float({ min: 1, max: 5 }).toFixed(2)) // If not exported through an interim site, tonnage of UK packaging waste received by overseas reprocessor
