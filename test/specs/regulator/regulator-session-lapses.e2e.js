@@ -19,8 +19,9 @@ const lapseSession = (page) =>
 
 /**
  * @param {import('@playwright/test').Page} page
+ * @param {() => Promise<void>} expectLandingAfterSignIn
  */
-const expectRegulatorSignedOutPage = async (page) => {
+const expectRegulatorSignedOutPage = async (page, expectLandingAfterSignIn) => {
   const loggedOutPage = new RegulatorLoggedOutPage(page)
   const serviceNavigation = new ServiceNavigation(page)
 
@@ -35,7 +36,7 @@ const expectRegulatorSignedOutPage = async (page) => {
   // the link has to land on the regulators' own sign-in. The identity provider
   // still remembers the regulator, so it signs them straight back in.
   await loggedOutPage.signInAgainLink().click()
-  await expect(page.locator('main h1')).toHaveText('All organisations')
+  await expectLandingAfterSignIn()
 }
 
 test.describe('A regulator whose session lapses @regulator', () => {
@@ -53,9 +54,13 @@ test.describe('A regulator whose session lapses @regulator', () => {
 
     // Organisation pages serve operators and regulators alike, so the address
     // alone cannot say which signed-out page is due.
-    await page.goto(`/organisations/${randomUUID()}`)
+    const organisationPath = `/organisations/${randomUUID()}`
+    await page.goto(organisationPath)
 
-    await expectRegulatorSignedOutPage(page)
+    // Signing in again returns them to the page they asked for.
+    await expectRegulatorSignedOutPage(page, () =>
+      expect(page).toHaveURL(new RegExp(`${organisationPath}$`))
+    )
   })
 
   test('is sent to the regulator signed-out page when they sign out after it lapsed @regulatorSessionLapse', async ({
@@ -72,6 +77,8 @@ test.describe('A regulator whose session lapses @regulator', () => {
     // The page they were reading is still on screen, sign out link and all.
     await homePage.signOutLink().click()
 
-    await expectRegulatorSignedOutPage(page)
+    await expectRegulatorSignedOutPage(page, () =>
+      expect(page.locator('main h1')).toHaveText('All organisations')
+    )
   })
 })
