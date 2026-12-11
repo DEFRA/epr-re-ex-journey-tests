@@ -296,7 +296,7 @@ describe('summary log spreadsheet generator', () => {
       const sheet = workbook.getWorksheet(RECEIVED)
       assert.ok(cover && sheet)
 
-      assert.equal(valueOf(cover.getCell('F2')), 2027.01)
+      assert.equal(valueOf(cover.getCell('F2')), 2027.02)
       assert.equal(columnOf(sheet, 'DWT_SUPPLY_ID'), 'AM')
       assert.equal(valueOf(sheet.getCell('B4')), '1000')
       assert.ok(field(sheet, 'EWC_CODE', 4))
