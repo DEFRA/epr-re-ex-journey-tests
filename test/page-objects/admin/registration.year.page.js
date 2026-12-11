@@ -95,6 +95,15 @@ class RegistrationYearPage extends AdminPage {
       .click()
   }
 
+  async clickOnViewReasonsLink(row) {
+    await this.page
+      .locator(
+        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(5)`
+      )
+      .getByRole('link', { name: 'View reasons' })
+      .click()
+  }
+
   async clickOnUnsubmitReportLink(row) {
     await this.page
       .locator(
