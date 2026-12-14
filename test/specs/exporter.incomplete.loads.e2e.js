@@ -51,16 +51,7 @@ const EXAMPLES = [
     worksheet: 'Exported (sections 1, 2 and 3)',
     incompleteLoad: {
       rowId: 1000,
-      seed: 1000,
       fields: {
-        DATE_RECEIVED_FOR_EXPORT: `15/06/${PREVIOUS}`,
-        GROSS_WEIGHT: 400,
-        TARE_WEIGHT: 5,
-        PALLET_WEIGHT: 5,
-        WEIGHT_OF_NON_TARGET_MATERIALS: 10,
-        RECYCLABLE_PROPORTION_PERCENTAGE: 0.8,
-        BAILING_WIRE_PROTOCOL: 'No',
-        WERE_PRN_OR_PERN_ISSUED_ON_THIS_WASTE: 'No',
         TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: '',
         DATE_OF_EXPORT: '',
         DATE_RECEIVED_BY_OSR: '',
@@ -83,7 +74,6 @@ const EXAMPLES = [
     worksheet: 'Exported (sections 2 and 3)',
     incompleteLoad: {
       rowId: 2000,
-      seed: 2000,
       fields: {
         OSR_ID: SEEDED_ORS_ID,
         WAS_THE_WASTE_REFUSED: '',
