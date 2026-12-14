@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { DashboardPage } from 'page-objects/dashboard.page.js'
 import { UploadSummaryLogPage } from 'page-objects/upload.summary.log.page.js'
 import { WasteRecordsPage } from 'page-objects/waste.records.page.js'
 import {
@@ -14,6 +13,7 @@ import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { defraIdStub } from '~/test/support/defra-id-stub.js'
 import { parseCsvRows } from '~/test/support/csv.js'
 import { checkOnUploadPage } from '~/test/support/summary-log-checks.js'
+import { openAccreditationFor } from '~/test/support/accreditation-navigation.js'
 
 const PREVIOUS = 2026
 const CURRENT = PREVIOUS + 1
@@ -89,7 +89,6 @@ test.describe(`Exporter downloads ${PREVIOUS}'s incomplete loads from the ${CURR
     test(`${example.kind} exporter downloads the load left incomplete in ${PREVIOUS}`, async ({
       page
     }) => {
-      const dashboardPage = new DashboardPage(page)
       const wasteRecordsPage = new WasteRecordsPage(page)
       const uploadSummaryLogPage = new UploadSummaryLogPage(page)
 
@@ -126,9 +125,7 @@ test.describe(`Exporter downloads ${PREVIOUS}'s incomplete loads from the ${CURR
         'submitted'
       )
 
-      await dashboardPage.chooseYear(CURRENT)
-      await dashboardPage.selectTableLink(1, 1)
-      await wasteRecordsPage.expectYear(CURRENT)
+      await openAccreditationFor(page, organisationDetails.refNo, CURRENT)
       await wasteRecordsPage.submitSummaryLogLink().click()
       await checkOnUploadPage(page, CURRENT)
 
