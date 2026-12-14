@@ -59,6 +59,18 @@ aws sqs create-queue \
   --queue-name epr_backend_commands \
   --attributes '{"RedrivePolicy":"{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-2:000000000000:epr_backend_commands_dlq\",\"maxReceiveCount\":\"3\"}"}' >/dev/null 2>&1 || true
 
+# cdp-uploader >=1.33 stores upload sessions in DynamoDB rather than Redis.
+# Schema mirrors cdp-uploader's own compose/01-start-localstack.sh.
+echo "[floci-init] Creating cdp-uploader session table" >&2
+aws dynamodb create-table \
+  --table-name cdp-uploader-session \
+  --attribute-definitions AttributeName=id,AttributeType=S \
+  --key-schema AttributeName=id,KeyType=HASH \
+  --provisioned-throughput ReadCapacityUnits=1,WriteCapacityUnits=1 >/dev/null 2>&1 || true
+aws dynamodb update-time-to-live \
+  --table-name cdp-uploader-session \
+  --time-to-live-specification Enabled=true,AttributeName=expiresAt >/dev/null
+
 echo "[floci-init] Configuring quarantine bucket notifications" >&2
 # Depends on the cdp-uploader-quarantine bucket and mock-clamav queue above.
 aws s3api put-bucket-notification-configuration \
