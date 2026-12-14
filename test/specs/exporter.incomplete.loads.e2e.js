@@ -30,6 +30,11 @@ const ACCREDITED_WOOD = /** @type {const} */ ({
   materialSuffix: 'WO'
 })
 
+const REGISTERED_ONLY_PAPER = /** @type {const} */ ({
+  wasteProcessingType: 'regOnlyExporter',
+  materialSuffix: 'PA'
+})
+
 const EXAMPLES = [
   {
     kind: 'Accredited',
@@ -70,11 +75,11 @@ const EXAMPLES = [
       const seeded = await seedRegisteredOnlyInConsecutiveYears(PREVIOUS, {
         material: 'Paper or board (R3)',
         wasteProcessingType: 'Exporter',
-        numbering: { wasteProcessingType: 'exporter', materialSuffix: 'PA' }
+        numbering: REGISTERED_ONLY_PAPER
       })
       return { ...seeded, accNumber: undefined, streamNumber: seeded.regNumber }
     },
-    numbering: { wasteProcessingType: 'regOnlyExporter', materialSuffix: 'PA' },
+    numbering: REGISTERED_ONLY_PAPER,
     worksheet: 'Exported (sections 2 and 3)',
     incompleteLoad: {
       rowId: 2000,
