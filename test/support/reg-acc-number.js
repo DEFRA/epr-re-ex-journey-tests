@@ -45,6 +45,15 @@ function processingTypeChar(wasteProcessingType) {
   return letter
 }
 
+const EXPORTER_LETTER = PROCESSING_TYPE_LETTERS.exporter
+
+/**
+ * Whether a registration or accreditation number is an exporter's.
+ *
+ * @param {string} number
+ */
+export const isExporterNumber = (number) => number.charAt(4) === EXPORTER_LETTER
+
 function buildNumber(
   typeChar,
   {

@@ -4,8 +4,7 @@ import { PRNCreatedPage } from 'page-objects/prn.created.page.js'
 import { DashboardPage } from '../page-objects/dashboard.page.js'
 import { WasteRecordsPage } from '../page-objects/waste.records.page.js'
 import {
-  createLinkedOrganisation,
-  updateMigratedOrganisation,
+  seedApprovedRegistration,
   seedOverseasSites
 } from '../support/seeding/organisation.js'
 import {
@@ -19,37 +18,23 @@ import { createLinkAndLogin } from '../support/login-helper.js'
 import { createPrnDetails } from '../support/fixtures.js'
 import { PrnHelper } from '../support/prn.helper.js'
 import { WASTE_BALANCE_POOL } from '../support/waste-balance-pool.js'
-import { generateNumbers } from '../support/reg-acc-number.js'
 
 test.describe('Choosing a waste balance pool for a PERN (Exporter)', () => {
   test('Should show both balance options and move only the chosen pool @decWaste @createDecPRNExporter', async ({
     page
   }) => {
-    const { regNumber, accNumber } = generateNumbers({
-      wasteProcessingType: 'exporter',
-      materialSuffix: 'WO'
-    })
-
     const createPRNPage = new CreatePRNPage(page)
     const prnCreatedPage = new PRNCreatedPage(page)
     const dashboardPage = new DashboardPage(page)
     const wasteRecordsPage = new WasteRecordsPage(page)
     const prnHelper = new PrnHelper(page, true)
 
-    const organisationDetails = await createLinkedOrganisation([
-      { material: 'Wood (R3)', wasteProcessingType: 'Exporter' }
-    ])
-
-    const migrationResponse = await updateMigratedOrganisation(
-      organisationDetails.refNo,
-      [
-        {
-          regNumber,
-          accNumber,
-          status: 'approved'
-        }
-      ]
-    )
+    const { organisationDetails, migrationResponse, regNumber, accNumber } =
+      await seedApprovedRegistration({
+        material: 'Wood (R3)',
+        materialSuffix: 'WO',
+        wasteProcessingType: 'exporter'
+      })
 
     await seedOverseasSites(organisationDetails.refNo)
 

@@ -1,5 +1,6 @@
 import { fakerEN_GB as faker } from '@faker-js/faker'
 import BASEL_CODES from './basel-codes.js'
+import { SEEDED_ORS_ID } from '../overseas-site.js'
 import { firstOfLastMonthIn, recentDateIn } from './recent-date.js'
 import {
   RECYCLABLE_PROPORTION_METHODS,
@@ -35,7 +36,7 @@ export function generateRegOnlyExportedRow(material, year) {
     // Section 2
     G: parseFloat(faker.number.float({ min: 1, max: 5 }).toFixed(2)), // Tonnage of UK packaging waste exported
     H: date.toLocaleDateString('en-GB'), // Date of export
-    I: 100, // Registered overseas reprocessor's ID
+    I: SEEDED_ORS_ID, // Registered overseas reprocessor's ID
     J: faker.helpers.arrayElement(BASEL_CODES), // Basel export code
     K: faker.helpers.arrayElement(YES_NO), // Was the waste refused by the recipient destination?
     L: faker.helpers.arrayElement(YES_NO), // Was the waste stopped during the course of export?

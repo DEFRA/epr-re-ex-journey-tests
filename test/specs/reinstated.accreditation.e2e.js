@@ -1,6 +1,5 @@
 import {
-  createLinkedOrganisation,
-  updateMigratedOrganisation,
+  seedApprovedRegistration,
   updateStatus
 } from '~/test/support/seeding/organisation.js'
 import { accreditationStatus } from '~/test/support/seeding/natural-key-paths.js'
@@ -8,7 +7,6 @@ import { currentYear } from '~/test/support/date.js'
 import { DashboardPage } from 'page-objects/dashboard.page.js'
 import { test, expect } from '@playwright/test'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
-import { generateNumbers } from '~/test/support/reg-acc-number.js'
 
 test.describe('Reinstated accreditation @reinstatedAccreditation', () => {
   test('Reapproving a suspended accreditation and reinstating a cancelled one restore PERN access @reinstatedPRN', async ({
@@ -16,23 +14,14 @@ test.describe('Reinstated accreditation @reinstatedAccreditation', () => {
   }) => {
     const dashboardPage = new DashboardPage(page)
 
-    const { regNumber, accNumber } = generateNumbers({
-      wasteProcessingType: 'exporter',
-      materialSuffix: 'AL'
-    })
-
-    const organisationDetails = await createLinkedOrganisation([
-      { material: 'Aluminium (R4)', wasteProcessingType: 'Exporter' }
-    ])
+    const { organisationDetails, migrationResponse, regNumber, accNumber } =
+      await seedApprovedRegistration({
+        material: 'Aluminium (R4)',
+        materialSuffix: 'AL',
+        wasteProcessingType: 'exporter'
+      })
 
     const orgId = organisationDetails.refNo
-    const migrationResponse = await updateMigratedOrganisation(orgId, [
-      {
-        regNumber,
-        accNumber,
-        status: 'approved'
-      }
-    ])
 
     await updateStatus(orgId, 'suspended', { regNumber, accNumber })
 

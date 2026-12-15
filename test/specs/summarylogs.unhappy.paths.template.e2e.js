@@ -17,6 +17,7 @@ import {
 } from '../support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import { summaryLogNumbered } from '../support/seeding/summary-logs.js'
 import { generateNumbers } from '../support/reg-acc-number.js'
+import { SEEDED_ORS_ID } from '../support/overseas-site.js'
 import { createLinkAndLogin } from '../support/login-helper.js'
 
 // The year the fixtures' templates are for, so the journeys upload into it.
@@ -440,7 +441,7 @@ test.describe('Summary Logs - Unhappy paths - Template and validation @unhappyPa
               DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
               WAS_THE_WASTE_REFUSED: 'No',
               WAS_THE_WASTE_STOPPED: 'No',
-              OSR_ID: 100,
+              OSR_ID: SEEDED_ORS_ID,
               TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: 10,
               DATE_RECEIVED_FOR_EXPORT: '15/01/2027',
               DATE_RECEIVED_BY_OSR: '18/01/2027',
@@ -480,7 +481,7 @@ test.describe('Summary Logs - Unhappy paths - Template and validation @unhappyPa
         ),
         dataEntered: '03/01/2028',
         errorMessage:
-          'Year cannot be later than 2027. If it’s a 2028 load, record it in your 2028 summary log instead. If it was received for export in 2027, use the ‘Previous year Row ID’ to link your 2 summary logs.'
+          "Year cannot be later than 2027. If it's a 2028 load, record it in your 2028 summary log instead. If it was received for export in 2027, use the 'Previous year Row ID' to link your 2 summary logs."
       },
       {
         rowId: '4000',
@@ -493,7 +494,7 @@ test.describe('Summary Logs - Unhappy paths - Template and validation @unhappyPa
         ),
         dataEntered: '05/02/2029',
         errorMessage:
-          'Year cannot be later than 2027. If it’s a 2029 load, record it in your 2029 summary log instead.'
+          "Year cannot be later than 2027. If it's a 2029 load, record it in your 2029 summary log instead."
       }
     ])
   })

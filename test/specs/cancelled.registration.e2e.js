@@ -1,13 +1,11 @@
 import {
-  createLinkedOrganisation,
   getOrganisation,
-  updateMigratedOrganisation,
+  seedApprovedRegistration,
   updateRegistrationStatus
 } from '~/test/support/seeding/organisation.js'
 import { DashboardPage } from 'page-objects/dashboard.page.js'
 import { test, expect } from '@playwright/test'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
-import { generateNumbers } from '~/test/support/reg-acc-number.js'
 import { accreditationStatus } from '~/test/support/seeding/natural-key-paths.js'
 import { currentYear } from '~/test/support/date.js'
 
@@ -17,23 +15,14 @@ test.describe('Cancelled registration @cancelledRegistration', () => {
   }) => {
     const dashboardPage = new DashboardPage(page)
 
-    const { regNumber, accNumber } = generateNumbers({
-      wasteProcessingType: 'exporter',
-      materialSuffix: 'AL'
-    })
-
-    const organisationDetails = await createLinkedOrganisation([
-      { material: 'Aluminium (R4)', wasteProcessingType: 'Exporter' }
-    ])
+    const { organisationDetails, migrationResponse } =
+      await seedApprovedRegistration({
+        material: 'Aluminium (R4)',
+        materialSuffix: 'AL',
+        wasteProcessingType: 'exporter'
+      })
 
     const orgId = organisationDetails.refNo
-    const migrationResponse = await updateMigratedOrganisation(orgId, [
-      {
-        regNumber,
-        accNumber,
-        status: 'approved'
-      }
-    ])
 
     await createLinkAndLogin(page, orgId, migrationResponse.email)
 

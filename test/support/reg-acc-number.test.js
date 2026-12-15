@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url'
 import {
   generateAccNumber,
   generateNumbers,
-  generateRegNumber
+  generateRegNumber,
+  isExporterNumber
 } from './reg-acc-number.js'
 import { evaluateUnderClock } from './simulator/clock/under-clock.js'
 import { PROCESSING_TYPE_CONFIG } from './spreadsheet/spreadsheet-config.js'
@@ -69,6 +70,22 @@ describe('registration and accreditation numbers', () => {
     for (const [stream, letter] of Object.entries(STREAM_LETTERS)) {
       assert.equal(processingLetter(stream), letter, stream)
     }
+  })
+
+  it("read an exporter's numbers as an exporter's, and a reprocessor's as not", () => {
+    const exporter = generateNumbers({
+      ...options,
+      wasteProcessingType: 'exporter'
+    })
+    const reprocessor = generateNumbers({
+      ...options,
+      wasteProcessingType: 'reprocessor'
+    })
+
+    assert.equal(isExporterNumber(exporter.regNumber), true)
+    assert.equal(isExporterNumber(exporter.accNumber), true)
+    assert.equal(isExporterNumber(reprocessor.regNumber), false)
+    assert.equal(isExporterNumber(reprocessor.accNumber), false)
   })
 
   it('refuse a processing type the register does not letter', () => {
