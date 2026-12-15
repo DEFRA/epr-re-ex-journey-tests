@@ -7,6 +7,7 @@ import {
   seedAccreditedInConsecutiveYears,
   seedOverseasSites
 } from '~/test/support/seeding/organisation.js'
+import { SEEDED_ORS_ID } from '~/test/support/overseas-site.js'
 import {
   FIRST_DATA_ROW,
   fieldColumns,
@@ -37,6 +38,7 @@ const EXPORTED_IN_DECEMBER_ROW_ID = 1002
 const EXPORTED_IN_DECEMBER_TONNAGE = 50
 const LINKED_TO_EXPORTED_ROW_ID = 1003
 const CREDITED_TO_LATER = DECEMBER_LOAD_TONNAGE + EXPORTED_IN_DECEMBER_TONNAGE
+const CORRECTED_DECEMBER_LOAD_TONNAGE = 200
 
 const DECEMBER_LOAD_WEIGHTS = {
   GROSS_WEIGHT: 400,
@@ -49,14 +51,15 @@ const DECEMBER_LOAD_WEIGHTS = {
 
 const receivedInDecemberNotYetExported = {
   rowId: DECEMBER_LOAD_ROW_ID,
+  seed: DECEMBER_LOAD_ROW_ID,
   fields: {
     DATE_RECEIVED_FOR_EXPORT: `15/12/${EARLIER}`,
     ...DECEMBER_LOAD_WEIGHTS,
     WERE_PRN_OR_PERN_ISSUED_ON_THIS_WASTE: 'No',
-    TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: DECEMBER_LOAD_TONNAGE,
+    TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: '',
     DATE_OF_EXPORT: '',
     DATE_RECEIVED_BY_OSR: '',
-    OSR_ID: 100,
+    OSR_ID: SEEDED_ORS_ID,
     DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
     WAS_THE_WASTE_REFUSED: 'No',
     WAS_THE_WASTE_STOPPED: 'No',
@@ -66,6 +69,7 @@ const receivedInDecemberNotYetExported = {
 
 const exportedInDecemberNotYetReceivedOverseas = {
   rowId: EXPORTED_IN_DECEMBER_ROW_ID,
+  seed: EXPORTED_IN_DECEMBER_ROW_ID,
   fields: {
     ...receivedInDecemberNotYetExported.fields,
     TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: EXPORTED_IN_DECEMBER_TONNAGE,
@@ -97,6 +101,7 @@ const linkedToDecemberLoad = async () => ({
   fields: {
     ...(await untouchedTemplateRow(LATER)),
     PREVIOUS_YEAR_ROW_ID: DECEMBER_LOAD_ROW_ID,
+    TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: DECEMBER_LOAD_TONNAGE,
     DATE_OF_EXPORT: `05/01/${LATER}`,
     DATE_RECEIVED_BY_OSR: `20/01/${LATER}`
   }
@@ -112,7 +117,7 @@ const linkedToDecemberExport = async () => ({
 })
 
 test.describe('Accredited exporter load linked across years @multiYearWasteBalance', () => {
-  test('2027 rows linked to December 2026 loads, received or already exported, credit their tonnage to 2027 and leave 2026 unchanged', async ({
+  test('2027 rows linked to December 2026 loads, received or already exported, credit their tonnage to 2027 and leave 2026 unchanged, and a later 2026 correction to a linked load names the 2027 row on the check page', async ({
     page
   }) => {
     test.setTimeout(JOURNEY_TIMEOUT_MS)
@@ -200,5 +205,35 @@ test.describe('Accredited exporter load linked across years @multiYearWasteBalan
 
     await expectWasteBalance(LATER, CREDITED_TO_LATER)
     await expectWasteBalance(EARLIER, 0)
+
+    await openAccreditation(EARLIER)
+    await wasteRecordsPage.submitSummaryLogLink().click()
+    await checkOnUploadPage(page, EARLIER)
+    await uploadSummaryLogPage.uploadFile(
+      await summaryLogFor(EARLIER, [
+        {
+          ...receivedInDecemberNotYetExported,
+          fields: {
+            ...receivedInDecemberNotYetExported.fields,
+            TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED:
+              CORRECTED_DECEMBER_LOAD_TONNAGE
+          }
+        },
+        exportedInDecemberNotYetReceivedOverseas
+      ])
+    )
+    await uploadSummaryLogPage.continue()
+
+    await checkBodyText(page, 'Your summary log is being checked', 30)
+    await checkOnCheckPage(page, EARLIER)
+    await checkBodyText(page, 'adjusted loads', 30)
+    await checkSummaryLogPage.expandAllLoadDetails()
+    const rows = await checkSummaryLogPage.loadRowItems()
+    expect(rows).toContain(
+      `Row ID: ${DECEMBER_LOAD_ROW_ID}. This row is linked to row ${LINKED_ROW_ID} in your ${LATER} summary log and the change you made could affect your ${LATER} waste balance or reports the next time you upload your ${LATER} log.`
+    )
+    expect(
+      rows.filter((row) => row.includes(`row ${LINKED_TO_EXPORTED_ROW_ID}`))
+    ).toEqual([])
   })
 })

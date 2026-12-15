@@ -188,6 +188,14 @@ const admin = {
   env: `https://epr-re-ex-admin-frontend.${environment}.cdp-int.defra.cloud`
 }
 
+// Where epr-frontend's manage link points. Same variable and default as the
+// local stack, so one export sets both.
+const regAccredUri =
+  process.env.REG_ACCRED_BASE_URL ??
+  (environment
+    ? `https://epr-register-enrol-frontend.${environment}.cdp-int.defra.cloud`
+    : 'https://epr-register-enrol-frontend.dev.cdp-int.defra.cloud')
+
 // Infrastructure the suite calls directly; no deployed-environment counterpart.
 const uploaderUri = withProxy
   ? 'http://cdp-uploader:7337'
@@ -283,6 +291,7 @@ export default {
   defraIdUri,
   defraIdUser,
   dockerLogParser,
+  regAccredUri,
   regulatorUser,
   sqsUri,
   testLogs,

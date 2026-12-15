@@ -89,7 +89,7 @@ services:
       retries: 5
 
   cdp-uploader:
-    image: defradigital/cdp-uploader:1.32.0@sha256:c074850b04b2ac36d09de63aa0924e8f2af4c93ee70e90ed0ebf124682a3abe6
+    image: defradigital/cdp-uploader:1.33.0@sha256:00e2f53396275e27fd842358ffcaffafd3383591000e74e3d3546f2b7acba839
     networks:
       - cdp-tenant
     ports:
@@ -113,6 +113,8 @@ services:
       MOCK_VIRUS_RESULT_DELAY: 1
       SQS_ENDPOINT: http://floci:4566
       S3_ENDPOINT: http://floci:4566
+      # cdp-uploader >=1.33 keeps upload sessions in DynamoDB (table created by floci-init)
+      DYNAMODB_ENDPOINT: http://floci:4566
       # Floci requires path-form queue URLs (/<account>/<name>) for ReceiveMessage;
       # cdp-uploader's baked defaults are bare names — override them here.
       SQS_SCAN_RESULTS: http://floci:4566/000000000000/cdp-clamav-results
@@ -123,7 +125,7 @@ services:
 
   # Copies cognito seed files into a volume so cognito-stub has its own copies
   cognito-stub-init:
-    image: alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+    image: alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
     networks:
       - cdp-tenant
     volumes:
@@ -148,7 +150,7 @@ services:
 
   # Simulates Defra ID sign-in for waste-operator users (epr-frontend journeys).
   defra-id-stub:
-    image: defradigital/epr-re-ex-defra-id-stub:0.47.0@sha256:220aaec714ab317eb667a95106fc4c79d3017e2178eda3ea08cc67244c33baba
+    image: defradigital/epr-re-ex-defra-id-stub:0.63.0@sha256:1f38b38c143f26d3db7d39df01801be960fe7fd3d454505202a3119f5c0c02ff
     networks:
       - cdp-tenant
     ports:
@@ -177,7 +179,7 @@ services:
   # Simulates Entra ID (Microsoft) sign-in: used for epr-backend's
   # service-to-service auth and for epr-re-ex-admin-frontend's browser login.
   entra-stub:
-    image: defradigital/epr-re-ex-entra-stub:0.193.0@sha256:61f53e963f49d578fa481a77c5153c9f9cec6f8da084957b836f338310a25e78
+    image: defradigital/epr-re-ex-entra-stub:0.212.0@sha256:11eb24d7d94e8efd8227cf68b88e9cbd46bf0db28a209087b8f4a8b22259dc79
     networks:
       - cdp-tenant
     ports:
@@ -255,8 +257,10 @@ services:
       DEFRA_ID_CLIENT_ID: 63983fc2-cfff-45bb-8ec2-959e21062b9a
       DEFRA_ID_OIDC_WELL_KNOWN_URL: http://defra-id-stub:3200/epr-re-ex-defra-id-stub/.well-known/openid-configuration
       ENTRA_OIDC_WELL_KNOWN_URL: http://entra-stub:3010/.well-known/openid-configuration
+      EXTERNAL_ACCREDITATION_SOURCE: MONGO_STUB_COLLECTION
       FEATURE_FLAG_DEV_ENDPOINTS: true
       FEATURE_FLAG_PRN_ADMIN_CANCELLATION: true
+      FEATURE_FLAG_REJECT_FUTURE_DATES: false
       FEATURE_FLAG_REPORT_DATA_VALIDATION: true
       GOVUK_NOTIFY_API_KEY: fake-key-for-testing
       LOG_FORMAT: ecs
@@ -300,33 +304,32 @@ services:
     env_file:
       - ./docker/config/defaults.env
     environment:
+      ANALYTICS_CONTAINER_ID: GTM-TEST0000
+      ANALYTICS_ENABLED: true
+      ANALYTICS_MEASUREMENT_ID: G-TEST000000
       CDP_UPLOADER_URL: http://cdp-uploader:7337
       DEFRA_ID_CLIENT_ID: 63983fc2-cfff-45bb-8ec2-959e21062b9a
       DEFRA_ID_CLIENT_SECRET: test_value
       DEFRA_ID_OIDC_WELL_KNOWN_URL: http://defra-id-stub:3200/epr-re-ex-defra-id-stub/.well-known/openid-configuration
       DEFRA_ID_SERVICE_ID: d7d72b79-9c62-ee11-8df0-000d3adf7047
-      ENTRA_TENANT_ID: tenantId
       ENTRA_CLIENT_ID: clientId
       ENTRA_CLIENT_SECRET: test
       ENTRA_OIDC_WELL_KNOWN_URL: http://entra-stub:3010/.well-known/openid-configuration
+      ENTRA_TENANT_ID: tenantId
       EPR_BACKEND_URL: http://epr-backend:3001
-      ANALYTICS_CONTAINER_ID: GTM-TEST0000
-      ANALYTICS_ENABLED: true
-      ANALYTICS_MEASUREMENT_ID: G-TEST000000
       FEATURE_FLAG_MARKET_INSIGHTS: true
       FEATURE_FLAG_REGULATOR_ACCESS: true
       FEATURE_FLAG_WASTE_RECORDS_DOWNLOAD: true
       NODE_ENV: development
       PORT: 3000
-      REAPPLY_ACCREDITATION_BASE_URL: https://epr-register-enrol-frontend.dev.cdp-int.defra.cloud
-      REAPPLY_ACCREDITATION_WINDOW_START: "01-01T00:00"
-      REAPPLY_ACCREDITATION_WINDOW_END: "12-31T23:59"
       REDIS_HOST: redis
+      REG_ACCRED_BASE_URL: https://epr-register-enrol-frontend.dev.cdp-int.defra.cloud
+      REG_ACCRED_MANAGE_LINK_SHOW_FROM: "2026-01-01T00:00"
       SESSION_CACHE_ENGINE: redis
       USE_SINGLE_INSTANCE_CACHE: true
+      WASTE_ORGANISATIONS_API_PASSWORD: testpassword
       WASTE_ORGANISATIONS_API_URL: http://wire-mock:8080/waste-organisations/organisations
       WASTE_ORGANISATIONS_API_USERNAME: testuser
-      WASTE_ORGANISATIONS_API_PASSWORD: testpassword
     depends_on:
       defra-id-stub:
         condition: service_healthy

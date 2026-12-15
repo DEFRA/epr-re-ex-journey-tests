@@ -23,6 +23,10 @@ import { generateNumbers, generateRegNumber } from '../reg-acc-number.js'
 const PRN_TONNAGE = 5
 const CANCELLATION_PRN_TONNAGE = 7
 
+// Pinned so a journey can tell the right band from any band.
+const TONNAGE_BAND = 'Up to 5,000 tonnes'
+const TONNAGE_BAND_LIMIT = 5000
+
 // What submitting the fixture credits the waste balance with. The figure is
 // the spreadsheet's own, so a journey reading it back off a page is reading
 // the seeded log rather than whatever balance it happened to find.
@@ -61,13 +65,19 @@ const REPORT_FIGURES = {
  *   cancellationPrnNumber: string,
  *   cancellationPrnTonnage: number,
  *   summaryLogCredit: number,
+ *   tonnageBand: string,
+ *   tonnageBandLimit: number,
  *   reportPeriod: {year: number, cadence: string, period: number},
  *   startYear: number
  * }>} startYear is the year the registration and accreditation start in
  */
 export async function seedAwaitingPrnAndSubmittedReport() {
   const organisation = await createLinkedOrganisation([
-    { material: 'Paper or board (R3)', wasteProcessingType: 'Reprocessor' }
+    {
+      material: 'Paper or board (R3)',
+      wasteProcessingType: 'Reprocessor',
+      tonnageBand: TONNAGE_BAND
+    }
   ])
 
   const { regNumber, accNumber } = generateNumbers({
@@ -207,6 +217,8 @@ export async function seedAwaitingPrnAndSubmittedReport() {
     cancellationPrnNumber: issued.prnNumber,
     cancellationPrnTonnage: CANCELLATION_PRN_TONNAGE,
     summaryLogCredit: SUMMARY_LOG_CREDIT,
+    tonnageBand: TONNAGE_BAND,
+    tonnageBandLimit: TONNAGE_BAND_LIMIT,
     reportPeriod,
     startYear: year
   }

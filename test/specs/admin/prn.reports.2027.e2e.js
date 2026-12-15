@@ -21,6 +21,7 @@ import { createLinkAndLogin } from '../../support/login-helper.js'
 import { createPrnDetails } from '../../support/fixtures.js'
 import { PrnHelper } from '../../support/prn.helper.js'
 import { generateRegNumber } from '../../support/reg-acc-number.js'
+import { SEEDED_ORS_ID } from '../../support/overseas-site.js'
 import { checkWasteBalanceForWindow } from '../../support/waste-balance-mode.js'
 import { isDecemberWasteWindowOpenFor } from '../../support/december-waste-window.js'
 import { checkOnUploadPage } from '../../support/summary-log-checks.js'
@@ -87,7 +88,7 @@ test.describe('PRN reports for an accreditation held outside re-ex @prnActivity 
               DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
               WAS_THE_WASTE_REFUSED: 'No',
               WAS_THE_WASTE_STOPPED: 'No',
-              OSR_ID: 100,
+              OSR_ID: SEEDED_ORS_ID,
               TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: EXPORTED_TONNES,
               DATE_RECEIVED_FOR_EXPORT: `01/01/${YEAR}`,
               DATE_OF_EXPORT: `01/01/${YEAR}`,

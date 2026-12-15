@@ -15,45 +15,49 @@ class AdminPage extends Page {
 
   /**
    * @param {string} endpoint
+   * @param {string} [formSelector] - the form whose fields to post
    */
-  async fetchCsv(endpoint) {
+  async fetchCsv(endpoint, formSelector = '#main-content form') {
     // page.evaluate reads the DOM as-is with no auto-wait (unlike actions
     // such as .click()), so without this the export form can be read before
     // the page has finished rendering it - seen as an intermittent "Export
     // form not found" failure in CI.
     await this.page
-      .locator('#main-content form')
+      .locator(formSelector)
       .waitFor({ state: 'visible', timeout: 10000 })
 
-    return this.page.evaluate(async (endpoint) => {
-      const form = document.querySelector('#main-content form')
-      if (!form) {
-        throw new Error(`Export form not found at ${endpoint}`)
-      }
+    return this.page.evaluate(
+      async ({ endpoint, formSelector }) => {
+        const form = document.querySelector(formSelector)
+        if (!form) {
+          throw new Error(`Export form not found at ${endpoint}`)
+        }
 
-      const formData = new URLSearchParams()
-      for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (
-        form.querySelectorAll('input[name]')
-      )) {
-        formData.set(input.name, input.value)
-      }
+        const formData = new URLSearchParams()
+        for (const input of /** @type {NodeListOf<HTMLInputElement>} */ (
+          form.querySelectorAll('input[name]')
+        )) {
+          formData.set(input.name, input.value)
+        }
 
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
-        },
-        body: formData.toString()
-      })
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'content-type': 'application/x-www-form-urlencoded;charset=UTF-8'
+          },
+          body: formData.toString()
+        })
 
-      return {
-        status: response.status,
-        contentDisposition: response.headers.get('content-disposition'),
-        contentType: response.headers.get('content-type'),
-        body: await response.text()
-      }
-    }, endpoint)
+        return {
+          status: response.status,
+          contentDisposition: response.headers.get('content-disposition'),
+          contentType: response.headers.get('content-type'),
+          body: await response.text()
+        }
+      },
+      { endpoint, formSelector }
+    )
   }
 }
 
