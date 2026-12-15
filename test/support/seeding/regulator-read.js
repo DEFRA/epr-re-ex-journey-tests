@@ -23,6 +23,10 @@ import { generateNumbers, generateRegNumber } from '../reg-acc-number.js'
 const PRN_TONNAGE = 5
 const CANCELLATION_PRN_TONNAGE = 7
 
+// Pinned so a journey can tell the right band from any band.
+const TONNAGE_BAND = 'Up to 5,000 tonnes'
+const TONNAGE_BAND_LIMIT = 5000
+
 // What submitting the fixture credits the waste balance with. The figure is
 // the spreadsheet's own, so a journey reading it back off a page is reading
 // the seeded log rather than whatever balance it happened to find.
@@ -61,26 +65,46 @@ const REPORT_FIGURES = {
  *   cancellationPrnNumber: string,
  *   cancellationPrnTonnage: number,
  *   summaryLogCredit: number,
- *   reportPeriod: {year: number, cadence: string, period: number}
- * }>}
+ *   tonnageBand: string,
+ *   tonnageBandLimit: number,
+ *   reportPeriod: {year: number, cadence: string, period: number},
+ *   startYear: number
+ * }>} startYear is the year the registration and accreditation start in
  */
 export async function seedAwaitingPrnAndSubmittedReport() {
   const organisation = await createLinkedOrganisation([
-    { material: 'Paper or board (R3)', wasteProcessingType: 'Reprocessor' }
+    {
+      material: 'Paper or board (R3)',
+      wasteProcessingType: 'Reprocessor',
+      tonnageBand: TONNAGE_BAND
+    }
   ])
 
   const { regNumber, accNumber } = generateNumbers({
     wasteProcessingType: 'reprocessor',
     materialSuffix: 'PA'
   })
-  const migrated = await updateMigratedOrganisation(organisation.refNo, [
-    {
-      reprocessingType: 'input',
-      regNumber,
-      accNumber,
-      status: 'approved'
-    }
-  ])
+
+  // An approved accreditation carrying a number puts the registration on the
+  // monthly cadence, which is what the reports calendar is built from.
+  const { year, period } = lastCompletedPeriod('monthly')
+  const reportPeriod = { year, cadence: 'monthly', period }
+
+  // The accreditation's year is its validFrom's, so in January, when the last
+  // completed month is last December, it has to start last year.
+  const migrated = await updateMigratedOrganisation(
+    organisation.refNo,
+    [
+      {
+        reprocessingType: 'input',
+        regNumber,
+        accNumber,
+        status: 'approved'
+      }
+    ],
+    undefined,
+    `${year}-01-01`
+  )
   const registrationId = migrated.registrationIds[0]
   const accreditationId = migrated.accreditationIds[0]
 
@@ -88,17 +112,14 @@ export async function seedAwaitingPrnAndSubmittedReport() {
   await linkDefraIdUser(organisation.refNo, user.userId, migrated.email)
   const defraAuthHeader = defraIdStub.authHeader(user.userId)
 
-  // An approved accreditation carrying a number puts the registration on the
-  // monthly cadence, which is what the reports calendar is built from.
-  const { year, period } = lastCompletedPeriod('monthly')
-  const reportPeriod = { year, cadence: 'monthly', period }
-
   // The load is dated into that same month rather than "today". A page showing
   // one reporting period at a time only holds this tonnage while the service is
   // still reporting on that period, so a fixed date is a failure waiting for a
   // particular new year. Pinned fields take UK dates (DD/MM/YYYY), as a
-  // template cell would.
-  const periodDate = new Date(Date.UTC(year, period - 1, 1))
+  // template cell would. A December load is December waste, which the notes
+  // below cannot draw on, so in January it goes in November instead.
+  const loadMonth = period === 12 ? 11 : period
+  const periodDate = new Date(Date.UTC(year, loadMonth - 1, 1))
   const ukPeriodDate = periodDate.toLocaleDateString('en-GB', {
     timeZone: 'UTC'
   })
@@ -111,6 +132,7 @@ export async function seedAwaitingPrnAndSubmittedReport() {
     materialSuffix: 'PA',
     regNumber,
     accNumber,
+    year,
     rows: {
       'Received (sections 1, 2 and 3)': [
         {
@@ -195,7 +217,10 @@ export async function seedAwaitingPrnAndSubmittedReport() {
     cancellationPrnNumber: issued.prnNumber,
     cancellationPrnTonnage: CANCELLATION_PRN_TONNAGE,
     summaryLogCredit: SUMMARY_LOG_CREDIT,
-    reportPeriod
+    tonnageBand: TONNAGE_BAND,
+    tonnageBandLimit: TONNAGE_BAND_LIMIT,
+    reportPeriod,
+    startYear: year
   }
 }
 
@@ -204,17 +229,14 @@ const OUTPUT_SITE = 'Regulator read - reprocessor output site'
 
 /**
  * Seeds one organisation holding three registrations, so a regulator journey
- * can prove the three things a single-registration organisation cannot: that
- * registrations group by site, that reprocessor and exporter registrations
- * are shown apart, and that a registration with no accreditation reads
- * differently from one that carries one.
+ * can prove the two things a single-registration organisation cannot: that
+ * registrations group by site, and that reprocessor and exporter
+ * registrations are shown apart.
  *
  * The reprocessor input and output registrations sit at two different sites,
- * so the Reprocessor tab renders two site tables rather than one. The output
- * registration carries no accreditation, so its row is the one that proves
- * the "Not applicable" case rather than the "Approved" one the input
- * registration already covers. The exporter registration lives on its own
- * tab and, unlike a reprocessor's, its table carries no site caption at all.
+ * so the Reprocessor tab renders two site tables rather than one. The exporter
+ * registration lives on its own tab and, unlike a reprocessor's, its table
+ * carries no site caption at all.
  *
  * All three registrations and the (two) accreditations are approved
  * over HTTP as the operator, exactly as seedAwaitingPrnAndSubmittedReport

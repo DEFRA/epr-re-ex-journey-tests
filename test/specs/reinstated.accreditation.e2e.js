@@ -1,13 +1,12 @@
 import {
-  createLinkedOrganisation,
-  getOrganisation,
-  updateMigratedOrganisation,
+  seedApprovedRegistration,
   updateStatus
 } from '~/test/support/seeding/organisation.js'
+import { accreditationStatus } from '~/test/support/seeding/natural-key-paths.js'
+import { currentYear } from '~/test/support/date.js'
 import { DashboardPage } from 'page-objects/dashboard.page.js'
 import { test, expect } from '@playwright/test'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
-import { generateNumbers } from '~/test/support/reg-acc-number.js'
 
 test.describe('Reinstated accreditation @reinstatedAccreditation', () => {
   test('Reapproving a suspended accreditation and reinstating a cancelled one restore PERN access @reinstatedPRN', async ({
@@ -15,25 +14,16 @@ test.describe('Reinstated accreditation @reinstatedAccreditation', () => {
   }) => {
     const dashboardPage = new DashboardPage(page)
 
-    const { regNumber, accNumber } = generateNumbers({
-      wasteProcessingType: 'exporter',
-      materialSuffix: 'AL'
-    })
-
-    const organisationDetails = await createLinkedOrganisation([
-      { material: 'Aluminium (R4)', wasteProcessingType: 'Exporter' }
-    ])
+    const { organisationDetails, migrationResponse, regNumber, accNumber } =
+      await seedApprovedRegistration({
+        material: 'Aluminium (R4)',
+        materialSuffix: 'AL',
+        wasteProcessingType: 'exporter'
+      })
 
     const orgId = organisationDetails.refNo
-    const migrationResponse = await updateMigratedOrganisation(orgId, [
-      {
-        regNumber,
-        accNumber,
-        status: 'approved'
-      }
-    ])
 
-    await updateStatus(orgId, 'suspended')
+    await updateStatus(orgId, 'suspended', { regNumber, accNumber })
 
     await createLinkAndLogin(page, orgId, migrationResponse.email)
 
@@ -41,7 +31,7 @@ test.describe('Reinstated accreditation @reinstatedAccreditation', () => {
     expect(accStatus).toBe('Suspended')
 
     // suspended -> approved: reapproving lifts the suspension
-    await updateStatus(orgId, 'approved')
+    await updateStatus(orgId, 'approved', { regNumber, accNumber })
     await page.reload()
 
     accStatus = await dashboardPage.getAccreditationStatus(1, 1)
@@ -55,23 +45,27 @@ test.describe('Reinstated accreditation @reinstatedAccreditation', () => {
 
     // approved -> suspended -> cancelled: cancellation is only reachable via
     // suspended, after which the operator is no longer accredited
-    await updateStatus(orgId, 'suspended')
-    await updateStatus(orgId, 'cancelled')
+    await updateStatus(orgId, 'suspended', { regNumber, accNumber })
+    await updateStatus(orgId, 'cancelled', { regNumber, accNumber })
     await page.reload()
 
     accStatus = await dashboardPage.getAccreditationStatus(1, 1)
     expect(accStatus).toBe('Not accredited')
 
-    // cancelled -> approved: reinstatement after a successful appeal,
-    // effective on the day it is actioned
-    await updateStatus(orgId, 'approved')
+    // cancelled -> approved: reinstatement after a successful appeal
+    await updateStatus(orgId, 'approved', { regNumber, accNumber })
     await page.reload()
 
     accStatus = await dashboardPage.getAccreditationStatus(1, 1)
     expect(accStatus).toBe('Approved')
 
-    const orgData = await getOrganisation(orgId)
-    expect(orgData.accreditations[0].status).toBe('approved')
+    expect(
+      await accreditationStatus(
+        orgId,
+        migrationResponse.registrationIds[0],
+        currentYear()
+      )
+    ).toBe('approved')
 
     await dashboardPage.selectTableLink(1, 1)
     expect(

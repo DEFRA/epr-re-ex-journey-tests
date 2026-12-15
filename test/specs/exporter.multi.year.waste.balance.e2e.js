@@ -1,27 +1,43 @@
 import { test, expect } from '@playwright/test'
-import { ChooseYearPage } from 'page-objects/choose.year.page.js'
 import { CreatePRNPage } from 'page-objects/create.prn.page.js'
-import { DashboardPage } from 'page-objects/dashboard.page.js'
 import { PRNCreatedPage } from 'page-objects/prn.created.page.js'
 import { UploadSummaryLogPage } from 'page-objects/upload.summary.log.page.js'
 import { WasteRecordsPage } from 'page-objects/waste.records.page.js'
 import {
-  createLinkedOrganisation,
-  seedExternalAccreditation,
-  seedOverseasSites,
-  updateMigratedOrganisation
+  seedAccreditedInConsecutiveYears,
+  seedOverseasSites
 } from '~/test/support/seeding/organisation.js'
+import { SEEDED_ORS_ID } from '~/test/support/overseas-site.js'
 import { generateSpreadsheetData } from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { createPrnDetails } from '~/test/support/fixtures.js'
 import { PrnHelper } from '~/test/support/prn.helper.js'
-import { generateNumbers } from '~/test/support/reg-acc-number.js'
+import { isRelevantYearOpen } from '~/test/support/date.js'
 import { checkWasteBalanceForWindow } from '~/test/support/waste-balance-mode.js'
 import { isDecemberWasteWindowOpenFor } from '~/test/support/december-waste-window.js'
 import { checkOnUploadPage } from '~/test/support/summary-log-checks.js'
+import { openAccreditationFor } from '~/test/support/accreditation-navigation.js'
+import { formatTonnage } from '~/test/support/tonnage.js'
 
 const JOURNEY_TIMEOUT_MS = 4 * 60 * 1000
-const OPENING_BALANCE_2026 = '1,000.00'
+const FIRST_YEAR = 2026
+const YEARS = [FIRST_YEAR, FIRST_YEAR + 1]
+const [EARLIER, LATER] = YEARS
+
+const EXPORTS = [
+  {
+    year: EARLIER,
+    tonnage: 1000,
+    datedOn: `01/06/${EARLIER}`,
+    pern: { integer: 100, word: 'One hundred' }
+  },
+  {
+    year: LATER,
+    tonnage: 400,
+    datedOn: `01/01/${LATER}`,
+    pern: { integer: 40, word: 'Forty' }
+  }
+]
 
 const exportedTonnes = (tonnage, datedOn) => ({
   'Exported (sections 1, 2 and 3)': [
@@ -31,7 +47,7 @@ const exportedTonnes = (tonnage, datedOn) => ({
         DID_WASTE_PASS_THROUGH_AN_INTERIM_SITE: 'No',
         WAS_THE_WASTE_REFUSED: 'No',
         WAS_THE_WASTE_STOPPED: 'No',
-        OSR_ID: 100,
+        OSR_ID: SEEDED_ORS_ID,
         TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: tonnage,
         ...(datedOn && {
           DATE_RECEIVED_FOR_EXPORT: datedOn,
@@ -49,9 +65,11 @@ test.describe('Accredited exporter waste balance across years @multiYearWasteBal
     page
   }) => {
     test.setTimeout(JOURNEY_TIMEOUT_MS)
+    expect(
+      YEARS.some((year) => isRelevantYearOpen(year)),
+      `PERNs can no longer be raised for ${EARLIER} or ${LATER}: move FIRST_YEAR on, to a year with summary log templates for it and the next`
+    ).toBe(true)
 
-    const dashboardPage = new DashboardPage(page)
-    const chooseYearPage = new ChooseYearPage(page)
     const wasteRecordsPage = new WasteRecordsPage(page)
     const uploadSummaryLogPage = new UploadSummaryLogPage(page)
     const createPRNPage = new CreatePRNPage(page)
@@ -62,69 +80,43 @@ test.describe('Accredited exporter waste balance across years @multiYearWasteBal
       wasteProcessingType: 'exporter',
       materialSuffix: 'WO'
     })
-    const { regNumber, accNumber: accNumber2026 } = generateNumbers({
-      ...numbering,
-      year: '26'
-    })
-    const organisationDetails = await createLinkedOrganisation([
-      { material: 'Wood (R3)', wasteProcessingType: 'Exporter' }
-    ])
-    const { email } = await updateMigratedOrganisation(
-      organisationDetails.refNo,
-      [
-        {
-          regNumber,
-          accNumber: accNumber2026,
-          status: 'approved',
-          validTo: '2027-01-01',
-          createdOn: '2025-12-31'
-        }
-      ],
-      undefined,
-      '2026-01-01'
-    )
-    await seedOverseasSites(organisationDetails.refNo)
-    const { accreditationNumber: accNumber2027 } =
-      await seedExternalAccreditation(
-        {
-          organisationNumber: organisationDetails.orgId,
-          registrationNumber: regNumber
-        },
-        2027,
+    const { organisationDetails, email, regNumber, accNumbers } =
+      await seedAccreditedInConsecutiveYears(FIRST_YEAR, {
+        material: 'Wood (R3)',
+        wasteProcessingType: 'Exporter',
         numbering
-      )
+      })
+    await seedOverseasSites(organisationDetails.refNo)
 
-    const summaryLogFor = (year, accNumber, tonnage, datedOn) =>
+    const summaryLogFor = ({ year, tonnage, datedOn }) =>
       generateSpreadsheetData({
-        wasteProcessingType: 'exporter',
-        materialSuffix: 'WO',
+        ...numbering,
         regNumber,
-        accNumber,
+        accNumber: accNumbers[year],
         rows: exportedTonnes(tonnage, datedOn),
         year,
         silentLogging: true
       })
-    const log2026 = await summaryLogFor(2026, accNumber2026, 1000, '01/06/2026')
-    const log2027 = await summaryLogFor(2027, accNumber2027, 400, '01/01/2027')
 
-    const openAccreditationFor = async (year) => {
-      await dashboardPage.open(organisationDetails.refNo)
-      await dashboardPage.chooseDifferentYearLink().click()
-      await chooseYearPage.yearOption(year).check()
-      await chooseYearPage.continueButton().click()
-      await dashboardPage.expectYear(year)
-      await dashboardPage.selectTableLink(1, 1)
-      await wasteRecordsPage.expectYear(year)
-    }
+    const openAccreditation = (year) =>
+      openAccreditationFor(page, organisationDetails.refNo, year)
 
     const expectWasteBalances = async (balances) => {
       for (const [year, balance] of Object.entries(balances)) {
-        await openAccreditationFor(Number(year))
+        await openAccreditation(Number(year))
         expect(
           await wasteRecordsPage.wasteBalanceAmount(),
           `${year} waste balance`
-        ).toBe(balance)
+        ).toBe(formatTonnage(balance))
       }
+    }
+
+    const expectPernRefused = async (year) => {
+      await openAccreditation(year)
+      await wasteRecordsPage.createNewPERNLink().click()
+      await expect(page).toHaveURL(
+        new RegExp(`/accreditations/${year}/packaging-recycling-notes$`)
+      )
     }
 
     const createPern = async ({
@@ -133,7 +125,7 @@ test.describe('Accredited exporter waste balance across years @multiYearWasteBal
       balance,
       tonnageWordings
     }) => {
-      await openAccreditationFor(year)
+      await openAccreditation(year)
       await wasteRecordsPage.createNewPERNLink().click()
       const wasteBalancePool = await checkWasteBalanceForWindow(
         createPRNPage,
@@ -155,32 +147,35 @@ test.describe('Accredited exporter waste balance across years @multiYearWasteBal
 
     await createLinkAndLogin(page, organisationDetails.refNo, email)
 
-    for (const { year, log } of [
-      { year: 2026, log: log2026 },
-      { year: 2027, log: log2027 }
-    ]) {
-      await openAccreditationFor(year)
+    for (const exported of EXPORTS) {
+      const log = await summaryLogFor(exported)
+      await openAccreditation(exported.year)
       await wasteRecordsPage.submitSummaryLogLink().click()
-      await checkOnUploadPage(page, year)
-      await uploadSummaryLogPage.performUploadAndReturnToHomepage(log, year)
+      await checkOnUploadPage(page, exported.year)
+      await uploadSummaryLogPage.performUploadAndReturnToHomepage(
+        log,
+        exported.year
+      )
     }
 
-    await expectWasteBalances({ 2026: OPENING_BALANCE_2026, 2027: '400.00' })
+    const balances = Object.fromEntries(
+      EXPORTS.map(({ year, tonnage }) => [year, tonnage])
+    )
+    await expectWasteBalances(balances)
 
-    await createPern({
-      year: 2027,
-      accNumber: accNumber2027,
-      balance: '400.00',
-      tonnageWordings: { integer: 40, word: 'Forty' }
-    })
-    await expectWasteBalances({ 2027: '360.00', 2026: OPENING_BALANCE_2026 })
-
-    await createPern({
-      year: 2026,
-      accNumber: accNumber2026,
-      balance: OPENING_BALANCE_2026,
-      tonnageWordings: { integer: 100, word: 'One hundred' }
-    })
-    await expectWasteBalances({ 2026: '900.00', 2027: '360.00' })
+    for (const { year, pern } of EXPORTS.toReversed()) {
+      if (isRelevantYearOpen(year)) {
+        await createPern({
+          year,
+          accNumber: accNumbers[year],
+          balance: formatTonnage(balances[year]),
+          tonnageWordings: pern
+        })
+        balances[year] -= pern.integer
+      } else {
+        await expectPernRefused(year)
+      }
+      await expectWasteBalances(balances)
+    }
   })
 })

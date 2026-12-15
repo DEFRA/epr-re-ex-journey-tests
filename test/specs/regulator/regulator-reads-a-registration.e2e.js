@@ -17,10 +17,8 @@ import {
   WasteBalanceLedgerPage
 } from 'page-objects/waste.balance.ledger.page'
 import { checkBodyText } from '../../support/checks.js'
-import { currentYear, latestOpenYear } from '../../support/date.js'
-import { SEEDED_VALID_FROM } from '../../support/seeding/organisation.js'
+import { latestOpenYear } from '../../support/date.js'
 import { seedAwaitingPrnAndSubmittedReport } from '../../support/seeding/regulator-read.js'
-import { registrationStartYear } from '../../support/seeding/summary-logs.js'
 
 /**
  * The tonnage a row reads, as a number. Whether a table formats it to two
@@ -36,11 +34,10 @@ const tonnageOf = (row) => Number((row.get('Tonnage') ?? '').replace(/,/g, ''))
  * end date, so the set runs from the year the seed starts in to the latest open
  * year and grows every January - which is why it is derived rather than written
  * down.
+ * @param {number} firstYear the year the seed starts in
  * @returns {string[]}
  */
-const seededRegisteredOnlyYears = () => {
-  const firstYear = new Date(SEEDED_VALID_FROM).getUTCFullYear()
-
+const seededRegisteredOnlyYears = (firstYear) => {
   return Array.from({ length: latestOpenYear() - firstYear + 1 }, (_, offset) =>
     String(firstYear + offset)
   )
@@ -138,7 +135,6 @@ test.describe('A regulator reading a registration @regulator', () => {
         ['Registration status', 'Approved'],
         ['Material', 'Paper and board'],
         ['Regulator', 'EA'],
-        ['Accreditation', `${SEEDED_VALID_FROM.slice(0, 4)}: Approved`],
         ['Actions', `View ${seeded.registrationNumber}`]
       ])
     ])
@@ -213,7 +209,7 @@ test.describe('A regulator reading a registration @regulator', () => {
     expect(await detailsPage.offeredLinks()).toEqual(
       [
         `View ${seeded.accreditationNumber}`,
-        ...seededRegisteredOnlyYears().map(
+        ...seededRegisteredOnlyYears(seeded.startYear).map(
           (year) => `View reg-only period ${year}`
         )
       ].sort()
@@ -255,6 +251,10 @@ test.describe('A regulator reading a registration @regulator', () => {
       /^\d{1,3}(,\d{3})*\.\d{2}$/
     )
 
+    expect(accreditationSummary['Current tonnage band']).toBe(
+      seeded.tonnageBand
+    )
+
     // The seed's summary log and the registration's records, offered as files.
     expect(accreditationSummary['Latest summary log']).toBe('Download')
     expect(accreditationSummary['Latest waste record CSV']).toBe('Download')
@@ -267,6 +267,7 @@ test.describe('A regulator reading a registration @regulator', () => {
       'Accreditation status',
       'Accreditation number',
       'Waste balance available (tonnes)',
+      'Current tonnage band',
       'Latest summary log',
       'Latest waste record CSV'
     ])
@@ -330,17 +331,19 @@ test.describe('A regulator reading a registration @regulator', () => {
       periodLabel
     )
 
-    // Earlier periods ended with nothing submitted against them, so the last
-    // row is the other kind: a period that is owed rather than answered.
-    expect(reports.length).toBeGreaterThan(1)
+    // The summary shows the accreditation's ended periods, the most recent
+    // three of them. In February only January has ended.
+    expect(reports).toHaveLength(Math.min(period, 3))
 
-    const unreported = reports[reports.length - 1]
-
-    expect(unreported.get('Submission date')).toBe('')
-    expect(unreported.get('Status')).not.toBe('Submitted')
-    expect(
-      await accreditationPage.reportActionLink(reports.length).count()
-    ).toBe(0)
+    // Every earlier period ended with nothing submitted against it, so each
+    // is owed rather than answered.
+    for (const [index, unreported] of reports.slice(1).entries()) {
+      expect(unreported.get('Submission date')).toBe('')
+      expect(unreported.get('Status')).not.toBe('Submitted')
+      expect(await accreditationPage.reportActionLink(index + 2).count()).toBe(
+        0
+      )
+    }
 
     await accreditationPage.reportActionLink(1).click()
 
@@ -353,7 +356,6 @@ test.describe('A regulator reading a registration @regulator', () => {
 
     // The summary shows the most recent reports only, so the full list is
     // reached through the link beside it.
-    expect(reports.length).toBeLessThanOrEqual(3)
     expect(await accreditationPage.reportsSubheadingText()).toContain(
       `(${reports.length} items)`
     )
@@ -361,8 +363,9 @@ test.describe('A regulator reading a registration @regulator', () => {
     await expect(accreditationPage.reportsDetailedViewLink()).toBeVisible()
     await accreditationPage.reportsDetailedViewLink().click()
 
+    // An accreditation's reports open on the accreditation's own year.
     await expect(reportsPage.detailedView()).toBeVisible()
-    await reportsPage.expectYear(currentYear())
+    await reportsPage.expectYear(seeded.startYear)
 
     const reportsCaption = await reportsPage.captionText()
     expect(reportsCaption).toContain(seeded.companyName)
@@ -374,7 +377,7 @@ test.describe('A regulator reading a registration @regulator', () => {
       seeded.companyName,
       'Registration details',
       'Accreditation details',
-      `Reports (${currentYear()})`
+      `Reports (${seeded.startYear})`
     ])
 
     // The same table as the summary's, so the same columns.
@@ -433,9 +436,7 @@ test.describe('A regulator reading a registration @regulator', () => {
     // the full list below cannot cover.
     await accreditationPage.prnActionLink(1).click()
 
-    await expect(prnViewPage.heading()).toHaveText(
-      'Packaging Waste Recycling Note'
-    )
+    await expect(prnViewPage.heading()).toHaveText('Packaging Recycling Note')
 
     await prnViewPage.crumbLink('Accreditation details').click()
 
@@ -459,7 +460,7 @@ test.describe('A regulator reading a registration @regulator', () => {
       seeded.companyName,
       'Registration details',
       'Accreditation details',
-      `PRNs (${registrationStartYear()})`
+      `PRNs (${seeded.startYear})`
     ])
 
     const awaitingLink = prnsPage.awaitingLink(1)
@@ -481,6 +482,20 @@ test.describe('A regulator reading a registration @regulator', () => {
       `${seeded.cancellationPrnTonnage}`
     )
 
+    // The note awaiting cancellation counts as issued until it is cancelled.
+    const issuedTonnage = seeded.cancellationPrnTonnage
+    const potentialTonnage = issuedTonnage + seeded.prnTonnage
+    const remainingTonnage = (
+      seeded.tonnageBandLimit - potentialTonnage
+    ).toLocaleString('en-GB')
+
+    expect(await prnsPage.tonnageSummary()).toStrictEqual({
+      'Current tonnage band': seeded.tonnageBand,
+      'Tonnage issued subtotal': `${issuedTonnage}`,
+      'Awaiting authorisation': `${seeded.prnTonnage}`,
+      'Potential issued total': `${potentialTonnage} (Remaining: ${remainingTonnage})`
+    })
+
     expect(await prnsPage.changeControlCount()).toBe(0)
 
     // A note awaiting cancellation appears nowhere else, so an empty cell here
@@ -490,13 +505,11 @@ test.describe('A regulator reading a registration @regulator', () => {
 
     await cancellationLink.click()
     await checkBodyText(page, seeded.cancellationPrnNumber, 10)
-    await prnViewPage.crumbLink(`PRNs (${registrationStartYear()})`).click()
+    await prnViewPage.crumbLink(`PRNs (${seeded.startYear})`).click()
 
     await awaitingLink.click()
 
-    await expect(prnViewPage.heading()).toHaveText(
-      'Packaging Waste Recycling Note'
-    )
+    await expect(prnViewPage.heading()).toHaveText('Packaging Recycling Note')
 
     // The accreditation the note was drawn against. The note's own page is the
     // only page in this journey that renders it, so it says the note rendered
@@ -516,11 +529,11 @@ test.describe('A regulator reading a registration @regulator', () => {
       seeded.companyName,
       'Registration details',
       'Accreditation details',
-      `PRNs (${registrationStartYear()})`,
+      `PRNs (${seeded.startYear})`,
       seeded.prnId
     ])
 
-    await prnViewPage.crumbLink(`PRNs (${registrationStartYear()})`).click()
+    await prnViewPage.crumbLink(`PRNs (${seeded.startYear})`).click()
     await expect(prnsPage.detailedView()).toBeVisible()
 
     expect(await prnsPage.backLink().count()).toBe(0)
@@ -528,17 +541,18 @@ test.describe('A regulator reading a registration @regulator', () => {
     await prnsPage.crumbLink('Accreditation details').click()
     await expectOnAccreditation()
 
-    await page.goto(`${registrationUrl}/reports`)
+    // The seeded report's year, which in January is last year.
+    await page.goto(`${registrationUrl}/reports/${year}`)
 
-    await operatorReportsPage.expectListFor(currentYear(), 'Reports')
+    await operatorReportsPage.expectListFor(year, 'Reports')
 
     // The last completed period is the one the seed submitted, so it is the
     // only row the Submitted section holds.
     await operatorReportsPage.expectSubmittedActionLink(1, 'View')
 
-    // Every remaining period still needs a report, so each row's action is a
-    // write one. The rows are there and none of them is a link.
-    expect(await operatorReportsPage.getActiveNumberOfRows()).toBeGreaterThan(0)
+    // Every earlier ended period of the year still needs a report, so the
+    // section holds one row for each, and none of their actions is a link.
+    expect(await operatorReportsPage.getActiveNumberOfRows()).toBe(period - 1)
     expect(await operatorReportsPage.getActiveNumberOfActionLinks()).toBe(0)
 
     await operatorReportsPage.selectSubmittedActionLink(1)
@@ -669,7 +683,7 @@ test.describe('A regulator reading a registration @regulator', () => {
     // A registration has no end date, so the list runs to the current year and
     // grows every January. The row the journey opens is the seeded start year,
     // found rather than assumed to be first.
-    const seededYear = new Date(SEEDED_VALID_FROM).getUTCFullYear()
+    const seededYear = seeded.startYear
     const seededRow =
       registeredOnly.findIndex(
         (row) => row.get('Period') === String(seededYear)

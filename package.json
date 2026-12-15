@@ -4,15 +4,15 @@
   "type": "module",
   "description": "",
   "engines": {
-    "node": "^26.13.0"
+    "node": "^26.15.0"
   },
   "author": "Defra DDTS",
   "license": "OGL-UK-3.0",
   "overrides": {
     "undici": "$undici",
     "uuid": "14.0.0",
-    "glob@>=9.0.0 <14.0.2": "14.0.4",
-    "minimatch@>=5.0.0 <11.0.8": "11.0.8"
+    "glob@>=9.0.0 <14.0.6": "14.0.7",
+    "minimatch@>=5.0.0 <11.0.10": "11.0.10"
   },
   "aliases": {
     "~": ".",
@@ -34,6 +34,8 @@
     "test:github:browser": "NODE_OPTIONS='--loader esm-module-alias/loader' node bin/run-browser-specs.js",
     "test:github:browserstack": "npm run clean && NODE_OPTIONS='--loader esm-module-alias/loader' node_modules/.bin/browserstack-node-sdk playwright test --config=playwright.browserstack.config.js || touch FAILED",
     "test:unit": "node --test \"test/**/*.test.js\"",
+    "check:playwright-image": "node bin/check-playwright-image.js",
+    "smoke:browser": "node bin/smoke-browser.js",
     "clock": "node test/support/simulator/clock/simulated-clock.js",
     "test:clock": "npm run clean && FAKE_CLOCK_FILE=$PWD/test/support/simulator/clock/clock.txt NODE_OPTIONS=\"--loader esm-module-alias/loader --import $PWD/test/support/simulator/clock/fake-clock.mjs\" playwright test",
     "simulate": "FAKE_CLOCK_FILE=$PWD/test/support/simulator/clock/clock.txt NODE_OPTIONS=\"--import $PWD/test/support/simulator/clock/fake-clock.mjs\" node test/support/simulator/run/simulate.js",
@@ -61,33 +63,33 @@
     "report:publish": "npm run report; ./bin/publish-tests.sh"
   },
   "dependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@faker-js/faker": "10.6.0",
-    "@playwright/test": "1.65.0",
-    "allure-commandline": "2.46.1",
-    "allure-playwright": "3.14.0",
-    "browserstack-local": "1.5.16",
-    "browserstack-node-sdk": "1.78.0",
+    "@playwright/test": "1.65.2",
+    "allure-commandline": "2.46.2",
+    "allure-playwright": "3.16.0",
+    "browserstack-local": "1.5.17",
+    "browserstack-node-sdk": "1.81.8",
     "chai": "6.3.0",
     "chrome-launcher": "1.2.3",
     "decimal.js": "10.6.0",
     "esm-module-alias": "2.2.1",
     "exceljs": "4.4.0",
-    "global-agent": "4.1.7",
+    "global-agent": "4.1.8",
     "jszip": "3.10.2",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.7.0",
     "pino": "10.4.0",
-    "undici": "8.12.4"
+    "undici": "8.14.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/express": "5.0.6",
-    "eslint": "10.14.0",
-    "eslint-plugin-import-x": "4.18.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-import-x": "4.19.0",
     "husky": "9.1.7",
-    "lint-staged": "17.6.0",
-    "neostandard": "0.14.1",
-    "prettier": "3.9.10",
+    "lint-staged": "17.7.0",
+    "neostandard": "0.14.2",
+    "prettier": "3.10.2",
     "typescript": "7.0.2"
   }
 }

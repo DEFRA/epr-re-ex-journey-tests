@@ -7,6 +7,8 @@ import { AdminLoginPage } from 'page-objects/admin/login.page'
 import { OrsUploadPage } from 'page-objects/admin/ors.upload.page'
 import {
   createLinkedOrganisation,
+  registerSinceLastYear,
+  seedApprovedRegistration,
   updateMigratedOrganisation
 } from '../../support/seeding/organisation.js'
 import {
@@ -21,6 +23,8 @@ import { OrganisationOverviewPage } from 'page-objects/admin/organisation.overvi
 import { RegistrationOverviewPage } from 'page-objects/admin/registration.overview.page'
 import { RegistrationYearPage } from 'page-objects/admin/registration.year.page'
 import { ORSOverviewPage } from 'page-objects/admin/ors.overview.page'
+import { currentYear } from '../../support/date.js'
+import { availableWasteRecordYears } from '../../support/waste-record-years.js'
 
 async function uploadWorkbookAndWaitForCompletion(
   orsUploadPage,
@@ -46,20 +50,16 @@ test.describe('ORS upload flow @orsUpload', () => {
     const loginPage = new AdminLoginPage(page)
     const orsUploadPage = new OrsUploadPage(page)
 
-    const { orgId, refNo } = await createLinkedOrganisation([
-      { material: 'Paper or board (R3)', wasteProcessingType: 'Exporter' }
-    ])
-
-    const { regNumber: registrationNumber, accNumber: accreditationNumber } =
-      generateNumbers({ wasteProcessingType: 'exporter', materialSuffix: 'PA' })
-
-    await updateMigratedOrganisation(refNo, [
-      {
-        regNumber: registrationNumber,
-        accNumber: accreditationNumber,
-        status: 'approved'
-      }
-    ])
+    const {
+      organisationDetails: { orgId, refNo },
+      regNumber: registrationNumber,
+      accNumber: accreditationNumber
+    } = await seedApprovedRegistration({
+      material: 'Paper or board (R3)',
+      materialSuffix: 'PA',
+      wasteProcessingType: 'exporter'
+    })
+    await registerSinceLastYear(refNo)
 
     const workbookPath = path.join(os.tmpdir(), `ors-test-${orgId}.xlsx`)
 
@@ -96,21 +96,28 @@ test.describe('ORS upload flow @orsUpload', () => {
     await page.getByRole('link', { name: 'View ORS records' }).click()
     await expect(page).toHaveTitle(/Overseas reprocessing sites/)
     await checkAccessibility(page, 'Overseas sites')
+
+    const year = String(currentYear())
+    const years = await availableWasteRecordYears()
+    await expect(page).toHaveURL(new RegExp(`/overseas-sites\\?year=${year}$`))
+    expect(await orsUploadPage.availableYears()).toEqual(years)
+    await expect(orsUploadPage.yearDropdown()).toHaveValue(year)
+
     await orsUploadPage.expectDownloadCsvVisible()
 
-    const csvDownload = await orsUploadPage.fetchListCsv()
-    expect(csvDownload.status).toEqual(200)
-    expect(csvDownload.contentType).toContain('text/csv')
-    expect(csvDownload.contentDisposition).toEqual(
-      'attachment; filename="overseas-reprocessing-sites.csv"'
+    const csvDownload = await orsUploadPage.download(
+      orsUploadPage.downloadCsvButton()
     )
-    expect(csvDownload.body).toContain(
+    expect(csvDownload.failure).toBeNull()
+    expect(csvDownload.filename).toBe(`overseas-reprocessing-sites-${year}.csv`)
+    const csvText = csvDownload.body.toString()
+    expect(csvText).toContain(
       'Org ID,Registration Number,Accreditation Number,ORS ID'
     )
-    expect(csvDownload.body).toContain(String(orgId))
-    expect(csvDownload.body).toContain(registrationNumber)
-    expect(csvDownload.body).toContain(accreditationNumber)
-    expect(csvDownload.body).toContain('Fake Recycling Co')
+    expect(csvText).toContain(String(orgId))
+    expect(csvText).toContain(registrationNumber)
+    expect(csvText).toContain(accreditationNumber)
+    expect(csvText).toContain('Fake Recycling Co')
 
     const expectedHeaders = [
       'Org ID',
@@ -174,6 +181,30 @@ test.describe('ORS upload flow @orsUpload', () => {
     const pageTwoRows = await orsUploadPage.getListTableRows()
     expect(pageTwoRows.length).toBeGreaterThan(0)
     expect(pageTwoRows.length).toBeLessThanOrEqual(2)
+    await expect(page).toHaveURL(new RegExp(`[?&]year=${year}(&|$)`))
+
+    const otherYear = years.find((item) => item !== year)
+    if (!otherYear) {
+      throw new Error(`No year other than ${year} to show`)
+    }
+    await orsUploadPage.openList(`registrationNumber=${registrationNumber}`)
+    await orsUploadPage.showYear(otherYear)
+
+    await expect(page).toHaveURL(new RegExp(`[?&]year=${otherYear}(&|$)`))
+    await expect(orsUploadPage.yearDropdown()).toHaveValue(otherYear)
+    await expect(orsUploadPage.registrationNumberInput).toHaveValue(
+      registrationNumber
+    )
+    const otherYearRows = await orsUploadPage.getListTableRows()
+    expect(
+      otherYearRows
+        .filter((row) => row[0] === String(orgId))
+        .map((row) => [row[1], row[2], row[3]])
+    ).toEqual([
+      [registrationNumber, '-', '001'],
+      [registrationNumber, '-', '002'],
+      [registrationNumber, '-', '003']
+    ])
   })
 
   // .serial: later tests consume registration numbers and the org name

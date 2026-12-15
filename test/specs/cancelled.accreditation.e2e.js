@@ -1,6 +1,5 @@
 import {
-  createLinkedOrganisation,
-  updateMigratedOrganisation,
+  seedApprovedRegistration,
   updateStatus
 } from '~/test/support/seeding/organisation.js'
 import { DashboardPage } from 'page-objects/dashboard.page.js'
@@ -9,7 +8,6 @@ import { WasteRecordsPage } from 'page-objects/waste.records.page.js'
 import { test, expect } from '@playwright/test'
 import { checkBodyText } from '~/test/support/checks.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
-import { generateNumbers } from '~/test/support/reg-acc-number.js'
 
 test.describe('Cancelled accreditation @cancelledAccreditation', () => {
   test('Should not be able to access PERNs when an accreditation is cancelled @cancelledPRN', async ({
@@ -19,25 +17,16 @@ test.describe('Cancelled accreditation @cancelledAccreditation', () => {
     const wasteRecordsPage = new WasteRecordsPage(page)
     const prnDashboardPage = new PRNDashboardPage(page)
 
-    const { regNumber, accNumber } = generateNumbers({
-      wasteProcessingType: 'exporter',
-      materialSuffix: 'AL'
-    })
-
-    const organisationDetails = await createLinkedOrganisation([
-      { material: 'Aluminium (R4)', wasteProcessingType: 'Exporter' }
-    ])
+    const { organisationDetails, migrationResponse, regNumber, accNumber } =
+      await seedApprovedRegistration({
+        material: 'Aluminium (R4)',
+        materialSuffix: 'AL',
+        wasteProcessingType: 'exporter'
+      })
 
     const orgId = organisationDetails.refNo
-    const migrationResponse = await updateMigratedOrganisation(orgId, [
-      {
-        regNumber,
-        accNumber,
-        status: 'approved'
-      }
-    ])
 
-    await updateStatus(orgId, 'suspended')
+    await updateStatus(orgId, 'suspended', { regNumber, accNumber })
 
     await createLinkAndLogin(page, orgId, migrationResponse.email)
 
@@ -62,7 +51,7 @@ test.describe('Cancelled accreditation @cancelledAccreditation', () => {
     await prnDashboardPage.backLink().click()
 
     // now we cancel the accreditation, PERN links should be gone
-    await updateStatus(orgId, 'cancelled')
+    await updateStatus(orgId, 'cancelled', { regNumber, accNumber })
 
     await dashboardPage.backLink().click()
 

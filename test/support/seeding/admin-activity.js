@@ -71,11 +71,13 @@ export async function seedAdminActivityData({ acceptPrn = true } = {}) {
   await linkDefraIdUser(org.refNo, user.userId, migrated.email)
   const authHeader = defraIdStub.authHeader(user.userId)
 
+  const accreditationYear = registrationStartYear()
   const content = await generateSummaryLogContent({
     wasteProcessingType: 'reprocessorInput',
     materialSuffix: 'PA',
     regNumber: registrationNumber,
     accNumber: accreditationNumber,
+    year: accreditationYear,
     rows: {
       'Received (sections 1, 2 and 3)': [
         {
@@ -87,13 +89,15 @@ export async function seedAdminActivityData({ acceptPrn = true } = {}) {
             PALLET_WEIGHT: 50,
             WEIGHT_OF_NON_TARGET_MATERIALS: 0,
             RECYCLABLE_PROPORTION_PERCENTAGE: 1,
-            BAILING_WIRE_PROTOCOL: 'No'
+            BAILING_WIRE_PROTOCOL: 'No',
+            // A load received in December goes to the December pool, but
+            // this seed raises its PRN from the ordinary one.
+            DATE_RECEIVED_FOR_REPROCESSING: `01/01/${accreditationYear}`
           }
         }
       ]
     }
   })
-  const accreditationYear = registrationStartYear()
   await submitSummaryLogContent(
     org.refNo,
     registrationId,
