@@ -141,7 +141,7 @@ services:
     networks:
       - cdp-tenant
     ports:
-      - '9229:9229'
+      - '127.0.0.1:9229:9229'
     volumes:
       - cognito-db:/app/.cognito/db
     depends_on:
