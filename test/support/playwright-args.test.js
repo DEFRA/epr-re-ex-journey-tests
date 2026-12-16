@@ -79,23 +79,19 @@ describe('playwrightArgs', () => {
   })
 
   describe('simulated clock', () => {
-    it("should run one window's clock specs, one at a time", () => {
+    const start = '2027-02-20T12:00:00Z'
+
+    it('should run only the clock specs on a stack started on the simulated clock', () => {
       assert.deepEqual(
         playwrightArgs(files, {
           december: 'exclude',
-          clock: '@summaryLogUploadWindow'
+          simulatedClockStart: start
         }),
-        [
-          '--grep',
-          '@summaryLogUploadWindow',
-          '--grep-invert',
-          '@decWaste',
-          '--workers=1'
-        ]
+        ['--grep', '@simulatedClock', '--grep-invert', '@decWaste']
       )
     })
 
-    it('should leave out the clock specs without a clock', () => {
+    it('should leave out the clock specs on a stack on real time', () => {
       assert.deepEqual(playwrightArgs(files, { december: 'all' }), [
         '--grep-invert',
         '@simulatedClock'
@@ -109,35 +105,35 @@ describe('playwrightArgs', () => {
       ])
     })
 
-    it('should refuse a shard of the clock specs', () => {
+    it('should refuse a shard of a simulated clock stack', () => {
       assert.throws(
         () =>
           playwrightArgs(files, {
             suite: 'e2e',
             december: 'exclude',
-            clock: '@summaryLogUploadWindow',
+            simulatedClockStart: start,
             shard: '1/2'
           }),
         /shard needs/
       )
     })
 
-    it('should refuse December-only with clock specs', () => {
+    it('should refuse December-only on a simulated clock stack', () => {
       assert.throws(
         () =>
           playwrightArgs(files, {
             december: 'only',
-            clock: '@summaryLogUploadWindow'
+            simulatedClockStart: start
           }),
-        /clock specs/
+        /simulated clock stack cannot run december-scope only/
       )
     })
 
-    ;['summaryLogUploadWindow', '@a|@b', '@'].forEach((clock) => {
-      it(`should reject the clock specs tag '${clock}'`, () => {
+    ;['2027-02-20', 'tomorrow', '2027-02-20T12:00:00'].forEach((instant) => {
+      it(`should reject the simulated clock start '${instant}'`, () => {
         assert.throws(
-          () => playwrightArgs(files, { clock }),
-          /invalid clock specs tag/
+          () => playwrightArgs(files, { simulatedClockStart: instant }),
+          /invalid simulated clock start/
         )
       })
     })

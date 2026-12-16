@@ -3,33 +3,26 @@ import { DashboardPage } from 'page-objects/dashboard.page.js'
 import { WasteRecordsPage } from 'page-objects/waste.records.page.js'
 import { BaseAPI } from '../apis/base-api.js'
 import {
-  createLinkedOrganisation,
   seedAccreditedInConsecutiveYears,
   seedOverseasSites,
-  updateMigratedOrganisation
+  seedRegisteredOnlyInConsecutiveYears
 } from '../support/seeding/organisation.js'
 import { summaryLogUploadWindowPath } from '../support/seeding/natural-key-paths.js'
-import { generateRegNumber } from '../support/reg-acc-number.js'
 import { signInDefraIdUser } from '../support/defra-id-linking.js'
-import {
-  createLinkAndLogin,
-  loginViaHomePage
-} from '../support/login-helper.js'
+import { createLinkAndLogin } from '../support/login-helper.js'
 import { checkBodyText } from '../support/checks.js'
 import { checkOnUploadPage } from '../support/summary-log-checks.js'
-import { setSimulatedNow } from '../support/simulator/clock/simulated-clock.js'
+import { onSimulatedDate } from '../support/simulator/clock/on-simulated-date.js'
 
-const YEAR = 2026
+// Before 27 February 2027 (accredited) and 20 March 2027 (registered-only),
+// the last days for 2026 corrections; and after both. Midday, before British
+// Summer Time, so UTC is UK time.
+const BEFORE_2026_CORRECTION_DEADLINES = '2027-02-20T12:00:00Z'
+const AFTER_2026_CORRECTION_DEADLINES = '2027-03-21T12:00:00Z'
 
-// The leg starts the stack on 20 February 2027, before both 2026 windows
-// close. Each instant is midday, so a slow run never crosses into the next
-// day, and before British Summer Time, so UTC is UK time. 1 March is closed
-// whether the accredited last day is 27 or 28 February.
-const AFTER_ACCREDITED_DEADLINE = '2027-03-01T12:00:00Z'
-const AFTER_REGISTERED_ONLY_DEADLINE = '2027-03-21T12:00:00Z'
-
-const CLOSED_TEXT = `The ${YEAR} upload window has closed. You can no longer record packaging waste or adjust data for ${YEAR}.`
-const FOLLOWING_YEAR_TEXT = `All changes or adjustments need to be made in your ${YEAR + 1} summary log now.`
+const WINDOW_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed' })
+const DEADLINE_PASSED = 'deadlinePassed'
+const PAGE_TIMEOUT_SECONDS = 10
 
 /**
  * @typedef {Object} Operator
@@ -40,193 +33,150 @@ const FOLLOWING_YEAR_TEXT = `All changes or adjustments need to be made in your 
  */
 
 /**
- * The backend's summary log upload window for 2026, read with a fresh Defra ID
- * token, as its status code and, when found, its attributes.
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<Operator>}
+ */
+async function accreditedReprocessorSignedIn(page) {
+  const { organisationDetails, email, registrationId } =
+    await seedAccreditedInConsecutiveYears(2026, {
+      material: 'Paper or board (R3)',
+      wasteProcessingType: 'Reprocessor',
+      numbering: { wasteProcessingType: 'reprocessor', materialSuffix: 'PA' },
+      reprocessingType: 'output'
+    })
+  const user = await createLinkAndLogin(page, organisationDetails.refNo, email)
+  return { refNo: organisationDetails.refNo, email, registrationId, user }
+}
+
+/**
+ * @param {import('@playwright/test').Page} page
+ * @returns {Promise<Operator>}
+ */
+async function registeredOnlyExporterSignedIn(page) {
+  const { organisationDetails, email, registrationId } =
+    await seedRegisteredOnlyInConsecutiveYears(2026, {
+      material: 'Paper or board (R3)',
+      wasteProcessingType: 'Exporter',
+      numbering: { wasteProcessingType: 'exporter', materialSuffix: 'PA' }
+    })
+  await seedOverseasSites(organisationDetails.refNo)
+  const user = await createLinkAndLogin(page, organisationDetails.refNo, email)
+  return { refNo: organisationDetails.refNo, email, registrationId, user }
+}
+
+/**
+ * The backend's 2026 summary log upload window for the operator.
  *
  * @param {Operator} operator
  */
-async function readWindow({ refNo, registrationId, user, email }) {
-  const path = await summaryLogUploadWindowPath(refNo, registrationId, YEAR)
+async function summaryLogUploadWindowOf({
+  refNo,
+  registrationId,
+  user,
+  email
+}) {
+  const path = await summaryLogUploadWindowPath(refNo, registrationId, 2026)
   const response = await new BaseAPI().get(
     path,
     await signInDefraIdUser(user.userId, email)
   )
-  if (response.statusCode !== 200) {
-    return { statusCode: response.statusCode }
-  }
+  expect(response.statusCode, `GET ${path}`).toBe(200)
   const { data } =
     /** @type {{ data: { type: string, attributes: { status: string, reason?: string } } }} */ (
       await response.body.json()
     )
   expect(data.type).toBe('summaryLogUploadWindows')
-  return { statusCode: response.statusCode, attributes: data.attributes }
+  return data.attributes
 }
 
 /**
- * Opens the operator's 2026 registration page.
+ * Opens the 2026 registration page and answers the upload page's address
+ * beneath it, as the frontend builds it (`summaryLogUploadPathUnder`).
  *
  * @param {import('@playwright/test').Page} page
  */
-async function openRegistration(page) {
+async function uploadPageUnder2026Registration(page) {
   const dashboardPage = new DashboardPage(page)
-  await dashboardPage.chooseYearIfOffered(YEAR)
+  await dashboardPage.chooseYearIfOffered(2026)
   await dashboardPage.selectTableLink(1, 1)
-  await new WasteRecordsPage(page).expectYear(YEAR)
+  await new WasteRecordsPage(page).expectYear(2026)
+  return `${new URL(page.url()).pathname}/summary-logs/upload`
 }
 
 /**
- * Checks the window, the Summary log card and the upload page while uploads
- * are open, and returns the upload page's address for the closed checks.
- *
  * @param {import('@playwright/test').Page} page
  * @param {Operator} operator
  */
-async function checkOpen(page, operator) {
-  const window = await readWindow(operator)
-  expect(window.statusCode).toBe(200)
-  expect(window.attributes?.status).toBe('open')
+async function checkUploadsOpen(page, operator) {
+  expect((await summaryLogUploadWindowOf(operator)).status).toBe(
+    WINDOW_STATUS.OPEN
+  )
 
-  await openRegistration(page)
+  const uploadPage = await uploadPageUnder2026Registration(page)
   const uploadLink = new WasteRecordsPage(page).submitSummaryLogLink()
-  await expect(uploadLink).toBeVisible()
-  const uploadPage = await uploadLink.getAttribute('href')
+  await expect(uploadLink).toHaveAttribute('href', uploadPage)
 
-  await page.goto(uploadPage)
-  await checkOnUploadPage(page, YEAR)
-
-  return uploadPage
+  await uploadLink.click()
+  await checkOnUploadPage(page, 2026)
 }
 
 /**
- * Moves the stack past a deadline, then checks the window, the Summary log
- * card and that the upload page is no longer reachable by its address.
- *
  * @param {import('@playwright/test').Page} page
  * @param {Operator} operator
- * @param {{ after: string, uploadPage: string, pointsToFollowingYear: boolean }} closing
  */
-async function checkClosedAfter(
-  page,
-  operator,
-  { after, uploadPage, pointsToFollowingYear }
-) {
-  setSimulatedNow(after)
+async function checkUploadsClosed(page, operator) {
+  const uploadWindow = await summaryLogUploadWindowOf(operator)
+  expect(uploadWindow.status).toBe(WINDOW_STATUS.CLOSED)
+  expect(uploadWindow.reason).toBe(DEADLINE_PASSED)
 
-  // Each container reads the clock within a quarter of a second of the move,
-  // not all at once: a token the Defra ID stub mints on the new date is not
-  // yet active to a backend still on the old one. The window answering closed
-  // with a fresh token shows both have moved.
-  await expect
-    .poll(
-      async () => {
-        const { statusCode, attributes } = await readWindow(operator)
-        return statusCode === 200 ? attributes?.status : statusCode
-      },
-      { timeout: 10000 }
-    )
-    .toBe('closed')
-  expect((await readWindow(operator)).attributes?.reason).toBe('deadlinePassed')
-
-  // The jump outlives the session, so sign in again.
-  await page.context().clearCookies()
-  await loginViaHomePage(page, operator.email)
-  await openRegistration(page)
-  await checkBodyText(page, CLOSED_TEXT, 10)
-  if (pointsToFollowingYear) {
-    await checkBodyText(page, FOLLOWING_YEAR_TEXT, 10)
-  }
+  const uploadPage = await uploadPageUnder2026Registration(page)
+  await checkBodyText(
+    page,
+    'The 2026 upload window has closed. You can no longer record packaging waste or adjust data for 2026.',
+    PAGE_TIMEOUT_SECONDS
+  )
+  await checkBodyText(
+    page,
+    'All changes or adjustments need to be made in your 2027 summary log now.',
+    PAGE_TIMEOUT_SECONDS
+  )
   await expect(new WasteRecordsPage(page).submitSummaryLogLink()).toHaveCount(0)
 
   const response = await page.goto(uploadPage)
   expect(response?.status()).toBe(404)
-  await checkBodyText(page, 'Page not found', 10)
+  await checkBodyText(page, 'Page not found', PAGE_TIMEOUT_SECONDS)
 }
 
-test.describe('Summary log upload window @simulatedClock @activityWindow @summaryLogUploadWindow', () => {
-  // The tests share one clock that only moves forwards, so they run in date
-  // order and a retry, starting from a later date, could never pass.
-  test.describe.configure({ mode: 'serial', retries: 0 })
-  test.skip(
-    !process.env.FAKE_CLOCK_FILE,
-    'needs the stack on the simulated clock (compose.clock.yml)'
-  )
+test.describe('Summary log upload window @simulatedClock @activityWindow', () => {
+  test.describe('before the 2026 correction deadlines', () => {
+    onSimulatedDate(BEFORE_2026_CORRECTION_DEADLINES)
 
-  test('an accredited reprocessor can upload 2026 summary logs until the accredited correction deadline', async ({
-    page
-  }) => {
-    const { organisationDetails, email, registrationId } =
-      await seedAccreditedInConsecutiveYears(YEAR, {
-        material: 'Paper or board (R3)',
-        wasteProcessingType: 'Reprocessor',
-        numbering: { wasteProcessingType: 'reprocessor', materialSuffix: 'PA' },
-        reprocessingType: 'output'
-      })
-    const user = await createLinkAndLogin(
-      page,
-      organisationDetails.refNo,
-      email
-    )
-    const operator = {
-      refNo: organisationDetails.refNo,
-      email,
-      registrationId,
-      user
-    }
+    test('an accredited reprocessor can upload a 2026 summary log', async ({
+      page
+    }) => {
+      await checkUploadsOpen(page, await accreditedReprocessorSignedIn(page))
+    })
 
-    const uploadPage = await checkOpen(page, operator)
-    await checkClosedAfter(page, operator, {
-      after: AFTER_ACCREDITED_DEADLINE,
-      uploadPage,
-      pointsToFollowingYear: true
+    test('a registered-only exporter can upload a 2026 summary log', async ({
+      page
+    }) => {
+      await checkUploadsOpen(page, await registeredOnlyExporterSignedIn(page))
     })
   })
 
-  test('a registered-only exporter can upload 2026 summary logs until the registered-only correction deadline', async ({
-    page
-  }) => {
-    const organisationDetails = await createLinkedOrganisation([
-      {
-        material: 'Paper or board (R3)',
-        wasteProcessingType: 'Exporter',
-        withoutAccreditation: true
-      }
-    ])
-    const {
-      email,
-      registrationIds: [registrationId]
-    } = await updateMigratedOrganisation(
-      organisationDetails.refNo,
-      [
-        {
-          regNumber: generateRegNumber({
-            wasteProcessingType: 'exporter',
-            materialSuffix: 'PA'
-          }),
-          status: 'approved',
-          withoutAccreditation: true
-        }
-      ],
-      undefined,
-      `${YEAR}-01-01`
-    )
-    await seedOverseasSites(organisationDetails.refNo)
-    const user = await createLinkAndLogin(
-      page,
-      organisationDetails.refNo,
-      email
-    )
-    const operator = {
-      refNo: organisationDetails.refNo,
-      email,
-      registrationId,
-      user
-    }
+  test.describe('after the 2026 correction deadlines', () => {
+    onSimulatedDate(AFTER_2026_CORRECTION_DEADLINES)
 
-    const uploadPage = await checkOpen(page, operator)
-    await checkClosedAfter(page, operator, {
-      after: AFTER_REGISTERED_ONLY_DEADLINE,
-      uploadPage,
-      pointsToFollowingYear: false
+    test('an accredited reprocessor can no longer upload a 2026 summary log', async ({
+      page
+    }) => {
+      await checkUploadsClosed(page, await accreditedReprocessorSignedIn(page))
+    })
+
+    test('a registered-only exporter can no longer upload a 2026 summary log', async ({
+      page
+    }) => {
+      await checkUploadsClosed(page, await registeredOnlyExporterSignedIn(page))
     })
   })
 })

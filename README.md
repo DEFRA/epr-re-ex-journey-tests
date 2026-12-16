@@ -98,7 +98,7 @@ Tags are for `--grep` spec selection, not documentation. Every tag is camelCase 
 - `@organisations` - admin-app specs that operate on an organisation as an admin-facing entity: viewing/updating it, its registrations and submissions, and linking/unlinking its Defra ID. Not for regulator-side or applicant-facing organisation views - use `@regulator` there.
 - `@regulator` - specs exercising the regulator frontend: login, browsing/searching organisations, reading registrations and accreditations, and regulator-side permission boundaries. Everything under `specs/regulator/` should carry it.
 - `@cma` - specs covering closed-period adjustments surfaced in summary logs and reports: adjusted-load detection, the associated messaging, and resubmission behaviour once a period has closed.
-- `@simulatedClock` - specs that need the whole stack on the simulated clock (`compose.clock.yml`) because they move it, for example past a deadline. Legs without a clock leave them out, and each guards itself with a runtime `test.skip` when `FAKE_CLOCK_FILE` is unset, so a CDP or plain local run skips rather than fails. Each also carries its window's own tag, which selects its leg (see "Windows on the simulated clock").
+- `@simulatedClock` - specs that need the whole stack on the simulated clock (`compose.clock.yml`) at a set date. Legs on real time leave them out. Each describe runs only on the stack started at the date it names (`onSimulatedDate`), and skips anywhere else, including CDP and plain local runs.
 - `@activityWindow` - specs checking an activity window from ADR 0064 (summary log uploads, and later PRN issuing, December waste and report submissions): the backend's window, the page content it drives, and the pages that close with it.
 - `@extTestOnly` - specs that only work against the ext-test environment, typically because they sign in through a real, non-stubbed identity provider that's only wired up there (see the Defra ID note in `test/config/config.js`). These still guard themselves with a runtime `test.skip` keyed off `process.env.ENVIRONMENT`, so an accidental run elsewhere skips rather than fails - the tag is for selecting or excluding this slice by concern (e.g. `GREP='@extTestOnly'`), not a substitute for the runtime guard.
 
@@ -443,27 +443,27 @@ Each run of `run-journey-tests` brings up its own stack, so a pull request can r
 - `test-scope`: `all` (the default), `frontend` (the specs outside `admin/`) or `admin`.
 - `test-suite`: `all` (the default) or `e2e`, which both run the browser specs.
 - `december-scope`: `all`, `only` (the `@decWaste` specs) or `exclude`. The two smoke journeys that branch on the December window carry `@decWindowOpen`, so `only` runs them with the window open. `exclude` still runs them with it closed.
-- `simulated-clock-specs` and `simulated-clock-start`: run one window's specs, for example `@summaryLogUploadWindow`, alone and one at a time, on a stack started on the simulated clock at the given instant, for example `2027-02-20T12:00:00Z`. They go together and take no shard. Left empty, every `@simulatedClock` spec is left out.
+- `simulated-clock-start`: an instant, for example `2027-03-21T12:00:00Z`. The stack starts on the simulated clock at that instant and runs only the `@simulatedClock` specs. It takes no shard. Left empty, every `@simulatedClock` spec is left out.
 - `shard`: `current/total`, for example `2/3`. It splits the browser specs in scope by file, dealt out round-robin so that the heavy `summarylogs.*` files land in different shards. Playwright's own `--shard` splits contiguously and puts them together. It needs `test-suite: e2e` and a `december-scope` other than `only`. Files are dealt out before the tags are matched, so a selection only a few files carry, such as `@decWaste`, would leave some shards with no test.
 
 `npm run test:github:browser` runs `bin/run-browser-specs.js`, which turns these into Playwright arguments (`test/support/playwright-args.js`, unit tested) and starts Playwright with them; any extra arguments, such as `--list`, are passed on. The generator smoke steps run on one leg only: the first shard, or the unsharded leg that is neither December-only nor on the simulated clock.
 
-This repository's own pull request workflow runs the `baseline` `e2e` specs (`december-scope: exclude`) as three shards, the `december` specs as one leg and each window as one leg, and `tests-gate` still reports the single required check.
+This repository's own pull request workflow runs the `baseline` `e2e` specs (`december-scope: exclude`) as three shards, the `december` specs as one leg and one leg per simulated date, and `tests-gate` still reports the single required check.
 
-### Windows on the simulated clock
+### Specs on the simulated clock
 
-A window's specs check it open, move the clock past its deadline, then check it closed. They share one clock that only goes forwards, so:
+Some specs need a date other than today, such as a day after a deadline. Each leg on the simulated clock starts its stack on one date, and nothing moves the clock during the run, so:
 
-- Each window has its own leg, its own stack and its own clock, and the legs run in parallel.
-- The stack starts on the leg's `simulated-clock-start`, before the window closes, so every move is forwards, even once the real date is past the deadline.
-- Inside a leg the specs run one at a time, in date order, in a serial describe with no retries: a retry would start from the later date.
-- After each move the specs sign in again, as the jump outlives every token and session, and wait for the backend's window to answer `closed` before checking pages.
+- The specs for a date run in parallel, with the usual workers and retries.
+- A describe names its date with `onSimulatedDate(...)`, and runs only on that leg.
+- A new date is one matrix entry; a new spec for an existing date needs none.
 
-| Leg                         | Specs                     | Starts on                                                                            |
-| --------------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
-| `summary-log-upload-window` | `@summaryLogUploadWindow` | 2027-02-20T12:00:00Z, before 27 February (accredited) and 20 March (registered-only) |
+| Leg                     | Starts on            |
+| ----------------------- | -------------------- |
+| `before-2026-deadlines` | 2027-02-20T12:00:00Z |
+| `after-2026-deadlines`  | 2027-03-21T12:00:00Z |
 
-A new window adds its spec, tagged `@simulatedClock @activityWindow` and its own window tag, and one matrix entry.
+- The 2026 correction deadlines are 27 February 2027 (accredited) and 20 March 2027 (registered-only).
 
 ## BrowserStack
 
