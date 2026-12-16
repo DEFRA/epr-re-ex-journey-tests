@@ -29,6 +29,12 @@ inputs:
   december-window-start:
     description: explicit override for DECEMBER_WASTE_WINDOW_START; empty lets the action derive one from december-scope (see "Resolve the December window" below)
     default: ''
+  simulated-clock-specs:
+    description: "tag of one window's specs, for example '@summaryLogUploadWindow', run alone and one at a time on the simulated clock; empty runs everything else, leaving out every @simulatedClock spec"
+    default: ''
+  simulated-clock-start:
+    description: "ISO instant the whole stack starts on, for example '2027-02-20T12:00:00Z' (compose.clock.yml); needed with simulated-clock-specs"
+    default: ''
   artifact-suffix:
     description: appended to this run's uploaded artifact names, so parallel matrix legs don't collide
     default: ''
@@ -53,6 +59,19 @@ runs:
         DECEMBER_SCOPE: ${{ inputs.december-scope }}
       run: |
         echo "::error::shard needs test-suite 'e2e' and a december-scope other than 'only', not '$TEST_SUITE' with '$DECEMBER_SCOPE': files are dealt out before the tags are matched, so some shards would hold no test"
+        exit 1
+
+    # A window's specs move one clock the whole stack shares, so they need a
+    # stack started on it, and a shard of them would split that clock's runs.
+    - name: Check the simulated clock inputs
+      if: (inputs.simulated-clock-specs == '') != (inputs.simulated-clock-start == '') || (inputs.simulated-clock-specs != '' && inputs.shard != '')
+      shell: bash
+      env:
+        SIMULATED_CLOCK_SPECS: ${{ inputs.simulated-clock-specs }}
+        SIMULATED_CLOCK_START: ${{ inputs.simulated-clock-start }}
+        SHARD: ${{ inputs.shard }}
+      run: |
+        echo "::error::simulated-clock-specs and simulated-clock-start go together and take no shard, not specs '$SIMULATED_CLOCK_SPECS', start '$SIMULATED_CLOCK_START', shard '$SHARD'"
         exit 1
 
     - name: Checkout repository if not called by Journey Test PR
@@ -176,7 +195,15 @@ runs:
         EPR_BACKEND: ${{ inputs.epr-backend }}
         EPR_RE_EX_ADMIN_FRONTEND: ${{ inputs.epr-re-ex-admin-frontend }}
         DECEMBER_WASTE_WINDOW_START: ${{ inputs.december-window-start || steps.december-window.outputs.start }}
+        SIMULATED_CLOCK_START: ${{ inputs.simulated-clock-start }}
       run: |
+        # On the simulated clock every container starts on the given instant,
+        # so the specs only ever move it forwards.
+        compose_files=(-f compose.yml)
+        if [ -n "$SIMULATED_CLOCK_START" ]; then
+          printf '%s' "$SIMULATED_CLOCK_START" > test/support/simulator/clock/clock.txt
+          compose_files+=(-f compose.clock.yml)
+        fi
         (
           export EPR_FRONTEND EPR_BACKEND EPR_RE_EX_ADMIN_FRONTEND DECEMBER_WASTE_WINDOW_START
           build() {
@@ -205,7 +232,7 @@ runs:
             wait "$pid" || status=$?
           done
           if [ "$status" = 0 ]; then
-            docker compose up -d --quiet-pull && status=0 || status=$?
+            docker compose "${compose_files[@]}" up -d --quiet-pull && status=0 || status=$?
           fi
           echo "$status" > compose-up.status.tmp
           mv compose-up.status.tmp compose-up.status
@@ -229,14 +256,15 @@ runs:
     # exercises them and drift in the backend or in the committed templates
     # only surfaces when someone runs them by hand. These two smoke steps keep
     # that drift visible. They run on one leg of a caller's matrix: the first
-    # shard, or the unsharded leg that is not December-only.
+    # shard, or the unsharded leg that is neither December-only nor on the
+    # simulated clock.
     #
     # The spreadsheet half needs no stack (pure ExcelJS + faker), so it runs
     # while compose is still starting in the background. Each variant reads a
     # different template and a different worksheet config, so all five run -
     # ~13s for the set.
     - name: Smoke the spreadsheet generators
-      if: inputs.december-scope != 'only' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
+      if: inputs.december-scope != 'only' && inputs.simulated-clock-specs == '' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
       shell: bash
       run: |
         for variant in exporter input output regOnlyExporter regOnlyReprocessor; do
@@ -285,6 +313,8 @@ runs:
         PW_SUITE: ${{ inputs.test-suite }}
         PW_DECEMBER: ${{ inputs.december-scope }}
         PW_SHARD: ${{ inputs.shard }}
+        PW_CLOCK: ${{ inputs.simulated-clock-specs }}
+        FAKE_CLOCK_FILE: ${{ inputs.simulated-clock-start && format('{0}/test/support/simulator/clock/clock.txt', github.workspace) || '' }}
         DECEMBER_WASTE_WINDOW_START: ${{ inputs.december-window-start || steps.december-window.outputs.start }}
       run: |
         npm run clean
@@ -298,7 +328,7 @@ runs:
     # failure only touches FAILED rather than exiting non-zero, so this still
     # runs and reports independently.
     - name: Smoke the API data generators
-      if: inputs.december-scope != 'only' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
+      if: inputs.december-scope != 'only' && inputs.simulated-clock-specs == '' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
       shell: bash
       run: npm run generatedata:withLinking
 

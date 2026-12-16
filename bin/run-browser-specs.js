@@ -9,6 +9,7 @@ const runBrowserSpecs = () => {
     scope: process.env.PW_SCOPE,
     suite: process.env.PW_SUITE,
     december: process.env.PW_DECEMBER,
+    clock: process.env.PW_CLOCK,
     shard: process.env.PW_SHARD
   })
   const { status } = spawnSync(

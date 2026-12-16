@@ -115,6 +115,14 @@ jobs:
           - name: december
             december-scope: only
             suffix: -december
+          # One leg per window, each its own stack on its own simulated clock,
+          # started before the window closes (see the README "Windows on the
+          # simulated clock").
+          - name: summary-log-upload-window
+            december-scope: exclude
+            simulated-clock-specs: '@summaryLogUploadWindow'
+            simulated-clock-start: '2027-02-20T12:00:00Z'
+            suffix: -summary-log-upload-window
     steps:
       - name: Checkout journey-tests repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -127,6 +135,8 @@ jobs:
           december-scope: ${{ matrix.december-scope }}
           test-suite: e2e
           shard: ${{ matrix.shard }}
+          simulated-clock-specs: ${{ matrix.simulated-clock-specs }}
+          simulated-clock-start: ${{ matrix.simulated-clock-start }}
           artifact-suffix: ${{ matrix.suffix }}
 
   # Aggregate gate carrying the exact name the branch ruleset requires; matrix

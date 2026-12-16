@@ -51,6 +51,19 @@ npm run test:clock -- --config=playwright.config.js --grep @decWaste
 The browser Playwright drives is not on the clock, so client-side script still
 sees today's date.
 
+## Running a window's specs
+
+The `@simulatedClock` specs move the clock themselves, so start the stack on
+the date their leg starts on, then run one window's specs one at a time:
+
+```bash
+printf 2027-02-20T12:00:00Z > test/support/simulator/clock/clock.txt
+docker compose -f compose.yml -f compose.clock.yml up -d
+npm run test:clock -- --config=playwright.config.js --grep @summaryLogUploadWindow --workers=1
+```
+
+They skip themselves when `FAKE_CLOCK_FILE` is unset, which `test:clock` sets.
+
 ## What the override does besides mounting the preload
 
 Mongo's TTL monitor runs on real time, so it would reap an unsubmitted summary

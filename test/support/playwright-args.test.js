@@ -14,31 +14,45 @@ describe('playwrightArgs', () => {
 
   describe('grep', () => {
     const cases = [
-      { suite: 'all', december: 'all', expected: [] },
+      {
+        suite: 'all',
+        december: 'all',
+        expected: ['--grep-invert', '@simulatedClock']
+      },
       {
         suite: 'all',
         december: 'only',
-        expected: ['--grep', '@decWaste|@decWindowOpen']
+        expected: [
+          '--grep',
+          '@decWaste|@decWindowOpen',
+          '--grep-invert',
+          '@simulatedClock'
+        ]
       },
       {
         suite: 'all',
         december: 'exclude',
-        expected: ['--grep-invert', '@decWaste']
+        expected: ['--grep-invert', '@decWaste|@simulatedClock']
       },
       {
         suite: 'e2e',
         december: 'all',
-        expected: []
+        expected: ['--grep-invert', '@simulatedClock']
       },
       {
         suite: 'e2e',
         december: 'only',
-        expected: ['--grep', '@decWaste|@decWindowOpen']
+        expected: [
+          '--grep',
+          '@decWaste|@decWindowOpen',
+          '--grep-invert',
+          '@simulatedClock'
+        ]
       },
       {
         suite: 'e2e',
         december: 'exclude',
-        expected: ['--grep-invert', '@decWaste']
+        expected: ['--grep-invert', '@decWaste|@simulatedClock']
       }
     ]
 
@@ -64,15 +78,85 @@ describe('playwrightArgs', () => {
     })
   })
 
+  describe('simulated clock', () => {
+    it("should run one window's clock specs, one at a time", () => {
+      assert.deepEqual(
+        playwrightArgs(files, {
+          december: 'exclude',
+          clock: '@summaryLogUploadWindow'
+        }),
+        [
+          '--grep',
+          '@summaryLogUploadWindow',
+          '--grep-invert',
+          '@decWaste',
+          '--workers=1'
+        ]
+      )
+    })
+
+    it('should leave out the clock specs without a clock', () => {
+      assert.deepEqual(playwrightArgs(files, { december: 'all' }), [
+        '--grep-invert',
+        '@simulatedClock'
+      ])
+    })
+
+    it('should leave out both the December and the clock specs', () => {
+      assert.deepEqual(playwrightArgs(files, { december: 'exclude' }), [
+        '--grep-invert',
+        '@decWaste|@simulatedClock'
+      ])
+    })
+
+    it('should refuse a shard of the clock specs', () => {
+      assert.throws(
+        () =>
+          playwrightArgs(files, {
+            suite: 'e2e',
+            december: 'exclude',
+            clock: '@summaryLogUploadWindow',
+            shard: '1/2'
+          }),
+        /shard needs/
+      )
+    })
+
+    it('should refuse December-only with clock specs', () => {
+      assert.throws(
+        () =>
+          playwrightArgs(files, {
+            december: 'only',
+            clock: '@summaryLogUploadWindow'
+          }),
+        /clock specs/
+      )
+    })
+
+    ;['summaryLogUploadWindow', '@a|@b', '@'].forEach((clock) => {
+      it(`should reject the clock specs tag '${clock}'`, () => {
+        assert.throws(
+          () => playwrightArgs(files, { clock }),
+          /invalid clock specs tag/
+        )
+      })
+    })
+  })
+
   describe('scope', () => {
     it('should not filter files for the whole suite', () => {
-      assert.deepEqual(playwrightArgs(files, { scope: 'all' }), [])
+      assert.deepEqual(playwrightArgs(files, { scope: 'all' }), [
+        '--grep-invert',
+        '@simulatedClock'
+      ])
     })
 
     it('should list only the admin specs for the admin scope', () => {
       assert.deepEqual(playwrightArgs(files, { scope: 'admin' }), [
         'specs/admin/b\\.e2e\\.js$',
-        'specs/admin/c\\.e2e\\.js$'
+        'specs/admin/c\\.e2e\\.js$',
+        '--grep-invert',
+        '@simulatedClock'
       ])
     })
 
@@ -80,7 +164,9 @@ describe('playwrightArgs', () => {
       assert.deepEqual(playwrightArgs(files, { scope: 'frontend' }), [
         'specs/a\\.e2e\\.js$',
         'specs/e\\.e2e\\.js$',
-        'specs/regulator/d\\.e2e\\.js$'
+        'specs/regulator/d\\.e2e\\.js$',
+        '--grep-invert',
+        '@simulatedClock'
       ])
     })
 
@@ -96,7 +182,9 @@ describe('playwrightArgs', () => {
     it('should deal the whole suite out round-robin', () => {
       assert.deepEqual(playwrightArgs(files, { suite: 'e2e', shard: '2/2' }), [
         'specs/admin/b\\.e2e\\.js$',
-        'specs/e\\.e2e\\.js$'
+        'specs/e\\.e2e\\.js$',
+        '--grep-invert',
+        '@simulatedClock'
       ])
     })
 
@@ -107,7 +195,7 @@ describe('playwrightArgs', () => {
           suite: 'e2e',
           shard: '2/2'
         }),
-        ['specs/e\\.e2e\\.js$']
+        ['specs/e\\.e2e\\.js$', '--grep-invert', '@simulatedClock']
       )
     })
 
@@ -118,7 +206,7 @@ describe('playwrightArgs', () => {
           december: 'exclude',
           shard: '1/5'
         }),
-        ['specs/a\\.e2e\\.js$', '--grep-invert', '@decWaste']
+        ['specs/a\\.e2e\\.js$', '--grep-invert', '@decWaste|@simulatedClock']
       )
     })
 
