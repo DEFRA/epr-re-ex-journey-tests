@@ -34,7 +34,17 @@ services:
 
   entra-stub: *fake-clock
   cognito-stub: *fake-clock
-  cdp-uploader: *fake-clock
+
+  # The uploader stamps each upload's DynamoDB expiry on the simulated clock,
+  # and floci expires it on real time. Its one-week default loses every upload
+  # once the simulated date is more than a week behind real time, which a
+  # stack started on a fixed date soon is. Ten years in milliseconds.
+  cdp-uploader:
+    <<: *fake-clock
+    environment:
+      <<: *fake-clock-env
+      SESSION_TABLE_TTL: '315360000000'
+
   epr-backend: *fake-clock
   epr-frontend: *fake-clock
   epr-re-ex-admin-frontend: *fake-clock

@@ -14,11 +14,10 @@ import { checkBodyText } from '../support/checks.js'
 import { checkOnUploadPage } from '../support/summary-log-checks.js'
 import { onSimulatedDate } from '../support/simulator/clock/on-simulated-date.js'
 
-// Before 27 February 2027 (accredited) and 20 March 2027 (registered-only),
-// the last days for 2026 corrections; and after both. Midday, before British
-// Summer Time, so UTC is UK time.
-const BEFORE_2026_CORRECTION_DEADLINES = '2027-02-20T12:00:00Z'
-const AFTER_2026_CORRECTION_DEADLINES = '2027-03-21T12:00:00Z'
+// Before the first 2026 window closes (31 January 2027) and after the last
+// (20 March 2027). Midday, before British Summer Time, so UTC is UK time.
+const WHILE_EVERY_2026_ACTIVITY_IS_OPEN = '2027-01-20T12:00:00Z'
+const ONCE_EVERY_2026_ACTIVITY_HAS_CLOSED = '2027-03-21T12:00:00Z'
 
 const WINDOW_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed' })
 const DEADLINE_PASSED = 'deadlinePassed'
@@ -148,8 +147,8 @@ async function checkUploadsClosed(page, operator) {
 }
 
 test.describe('Summary log upload window @simulatedClock @activityWindow', () => {
-  test.describe('before the 2026 correction deadlines', () => {
-    onSimulatedDate(BEFORE_2026_CORRECTION_DEADLINES)
+  test.describe('while every 2026 activity is open', () => {
+    onSimulatedDate(WHILE_EVERY_2026_ACTIVITY_IS_OPEN)
 
     test('an accredited reprocessor can upload a 2026 summary log', async ({
       page
@@ -164,8 +163,8 @@ test.describe('Summary log upload window @simulatedClock @activityWindow', () =>
     })
   })
 
-  test.describe('after the 2026 correction deadlines', () => {
-    onSimulatedDate(AFTER_2026_CORRECTION_DEADLINES)
+  test.describe('once every 2026 activity has closed', () => {
+    onSimulatedDate(ONCE_EVERY_2026_ACTIVITY_HAS_CLOSED)
 
     test('an accredited reprocessor can no longer upload a 2026 summary log', async ({
       page

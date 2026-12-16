@@ -118,14 +118,14 @@ jobs:
           # A stack per date on the simulated clock, which nothing moves, so
           # its @simulatedClock specs run in parallel (see the README
           # "Specs on the simulated clock").
-          - name: before-2026-deadlines
+          - name: 2026-activities-open
             december-scope: exclude
-            simulated-clock-start: '2027-02-20T12:00:00Z'
-            suffix: -before-2026-deadlines
-          - name: after-2026-deadlines
+            simulated-clock-start: '2027-01-20T12:00:00Z'
+            suffix: -2026-activities-open
+          - name: 2026-activities-closed
             december-scope: exclude
             simulated-clock-start: '2027-03-21T12:00:00Z'
-            suffix: -after-2026-deadlines
+            suffix: -2026-activities-closed
     steps:
       - name: Checkout journey-tests repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

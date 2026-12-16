@@ -458,12 +458,13 @@ Some specs need a date other than today, such as a day after a deadline. Each le
 - A describe names its date with `onSimulatedDate(...)`, and runs only on that leg.
 - A new date is one matrix entry; a new spec for an existing date needs none.
 
-| Leg                     | Starts on            |
-| ----------------------- | -------------------- |
-| `before-2026-deadlines` | 2027-02-20T12:00:00Z |
-| `after-2026-deadlines`  | 2027-03-21T12:00:00Z |
+| Leg                      | Starts on            | 2026 activity windows |
+| ------------------------ | -------------------- | --------------------- |
+| `2026-activities-open`   | 2027-01-20T12:00:00Z | all open              |
+| `2026-activities-closed` | 2027-03-21T12:00:00Z | all closed            |
 
-- The 2026 correction deadlines are 27 February 2027 (accredited) and 20 March 2027 (registered-only).
+- The 2026 windows close on 31 January 2027 (PRN issuing, December waste), 27 February 2027 (accredited summary logs, annual report) and 20 March 2027 (registered-only summary logs).
+- A spec for any 2026 window checks it open on the first leg and closed on the second; neither needs a new leg.
 
 ## BrowserStack
 

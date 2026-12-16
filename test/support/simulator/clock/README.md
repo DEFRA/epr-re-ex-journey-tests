@@ -76,6 +76,11 @@ a redirect, with no error, and registering again mints a new Defra ID
 organisation that has lost the scopes the backend linked. The override raises
 `REGISTRATIONS_STORE_TTL` to 400 days.
 
+The uploader stamps each upload's DynamoDB expiry on the simulated clock, a
+week ahead, and floci expires it on real time. A stack started on a date more
+than a week behind real time would lose every upload, so the override raises
+`SESSION_TABLE_TTL` to ten years.
+
 `npm run test:unit` checks the preload.
 
 ## What the clock does not reach

@@ -30,7 +30,7 @@ inputs:
     description: explicit override for DECEMBER_WASTE_WINDOW_START; empty lets the action derive one from december-scope (see "Resolve the December window" below)
     default: ''
   simulated-clock-start:
-    description: "ISO instant the whole stack starts on, for example '2027-02-20T12:00:00Z' (compose.clock.yml); runs only the @simulatedClock specs, each describe only on the date it names. Empty runs everything else on real time"
+    description: "ISO instant the whole stack starts on, for example '2027-01-20T12:00:00Z' (compose.clock.yml); runs only the @simulatedClock specs, each describe only on the date it names. Empty runs everything else on real time"
     default: ''
   artifact-suffix:
     description: appended to this run's uploaded artifact names, so parallel matrix legs don't collide
