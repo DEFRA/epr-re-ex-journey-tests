@@ -142,8 +142,12 @@ async function checkUploadsClosed(page, operator) {
   await expect(new WasteRecordsPage(page).submitSummaryLogLink()).toHaveCount(0)
 
   const response = await page.goto(uploadPage)
-  expect(response?.status()).toBe(404)
-  await checkBodyText(page, 'Page not found', PAGE_TIMEOUT_SECONDS)
+  expect(response?.status()).toBe(200)
+  await checkBodyText(
+    page,
+    'You can no longer upload a 2026 summary log',
+    PAGE_TIMEOUT_SECONDS
+  )
 }
 
 test.describe('Summary log upload window @simulatedClock @activityWindow', () => {
