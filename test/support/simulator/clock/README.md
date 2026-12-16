@@ -51,6 +51,18 @@ npm run test:clock -- --config=playwright.config.js --grep @decWaste
 The browser Playwright drives is not on the clock, so client-side script still
 sees today's date.
 
+## Running the `@simulatedClock` specs
+
+These specs need the stack started on a set date, and tell Playwright which one through `PW_SIMULATED_CLOCK_START`. A describe for another date skips:
+
+```bash
+printf 2027-03-21T12:00:00Z > test/support/simulator/clock/clock.txt
+docker compose -f compose.yml -f compose.clock.yml up -d
+PW_SIMULATED_CLOCK_START=2027-03-21T12:00:00Z npm run test:local -- --grep @simulatedClock
+```
+
+Bring the stack down before starting it on another date: the clock only moves forwards.
+
 ## What the override does besides mounting the preload
 
 Mongo's TTL monitor runs on real time, so it would reap an unsubmitted summary
@@ -63,6 +75,11 @@ simulated days is all it takes. Past that it answers its sign-in page instead of
 a redirect, with no error, and registering again mints a new Defra ID
 organisation that has lost the scopes the backend linked. The override raises
 `REGISTRATIONS_STORE_TTL` to 400 days.
+
+The uploader stamps each upload's DynamoDB expiry on the simulated clock, a
+week ahead, and floci expires it on real time. A stack started on a date more
+than a week behind real time would lose every upload, so the override raises
+`SESSION_TABLE_TTL` to ten years.
 
 `npm run test:unit` checks the preload.
 
