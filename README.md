@@ -454,7 +454,7 @@ This repository's own pull request workflow runs the `baseline` `e2e` specs (`de
 
 Some specs need a date other than today, such as a day after a deadline. Each leg on the simulated clock starts its stack on one date, and nothing moves the clock during the run, so:
 
-- The specs for a date run in parallel, with the usual workers and retries.
+- The spec files for a date run in parallel, with the usual workers and retries; the tests in one file run in order.
 - A describe names its date with `onSimulatedDate(...)`, and runs only on that leg.
 - A new date is one matrix entry; a new spec for an existing date needs none.
 

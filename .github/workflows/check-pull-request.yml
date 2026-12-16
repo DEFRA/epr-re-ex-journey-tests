@@ -116,7 +116,7 @@ jobs:
             december-scope: only
             suffix: -december
           # A stack per date on the simulated clock, which nothing moves, so
-          # its @simulatedClock specs run in parallel (see the README
+          # its @simulatedClock spec files run in parallel (see the README
           # "Specs on the simulated clock").
           - name: 2026-activities-open
             december-scope: exclude
