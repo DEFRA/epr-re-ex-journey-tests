@@ -9,6 +9,7 @@ import { test } from '@playwright/test'
  */
 export const onSimulatedDate = (instant) =>
   test.skip(
-    process.env.PW_SIMULATED_CLOCK_START !== instant,
+    Date.parse(process.env.PW_SIMULATED_CLOCK_START ?? '') !==
+      Date.parse(instant),
     `runs only on a stack started on the simulated clock at ${instant}`
   )
