@@ -296,10 +296,49 @@ describe('summary log spreadsheet generator', () => {
       const sheet = workbook.getWorksheet(RECEIVED)
       assert.ok(cover && sheet)
 
-      assert.equal(valueOf(cover.getCell('F2')), 2027.02)
+      assert.equal(valueOf(cover.getCell('F2')), 2027.03)
       assert.equal(columnOf(sheet, 'DWT_SUPPLY_ID'), 'AM')
       assert.equal(valueOf(sheet.getCell('B4')), '1000')
       assert.ok(field(sheet, 'EWC_CODE', 4))
+    })
+
+    it('fills an earlier template version of the year when asked', async () => {
+      const workbook = await render({
+        numberOfRows: 1,
+        year: 2027,
+        templateVersion: '2027.02'
+      })
+      const cover = workbook.getWorksheet('Cover')
+      const sheet = workbook.getWorksheet(RECEIVED)
+      assert.ok(cover && sheet)
+
+      assert.equal(valueOf(cover.getCell('F2')), 2027.02)
+      assert.equal(valueOf(sheet.getCell('B4')), '1000')
+    })
+
+    it('writes each template version to its own file', async () => {
+      const options = {
+        ...baseOptions,
+        numberOfRows: 1,
+        regNumber: 'R1',
+        accNumber: 'A1',
+        year: 2027
+      }
+
+      const latest = await generateSpreadsheetData(options)
+      const earlier = await generateSpreadsheetData({
+        ...options,
+        templateVersion: '2027.02'
+      })
+
+      assert.notEqual(latest, earlier)
+    })
+
+    it('rejects a template version it does not hold', async () => {
+      await assert.rejects(
+        render({ numberOfRows: 1, year: 2027, templateVersion: '2027.01' }),
+        /No summary log template version 2027.01/
+      )
     })
 
     it('fills the 2027 exporter template, whose row ID formula is shared across two columns', async () => {

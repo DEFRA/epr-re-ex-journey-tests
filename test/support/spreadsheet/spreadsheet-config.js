@@ -147,11 +147,27 @@ export const PROCESSING_TYPE_CONFIG = {
  *
  * @param {string} templateFile - the processing type's 2026 template
  * @param {number} [year]
+ * @param {string|null} [templateVersion] - an earlier published version of
+ *   the year's template, e.g. 2027.02, which operators may still upload.
+ *   Omitted, the year's latest.
  * @returns {string}
  */
-export function templateFileFor(templateFile, year = 2026) {
+export function templateFileFor(
+  templateFile,
+  year = 2026,
+  templateVersion = null
+) {
   if (!hasSummaryLogTemplate(year)) {
     throw new Error(`No summary log template for ${year}`)
+  }
+  if (templateVersion !== null) {
+    if (!existsSync(`resources/templates/${templateVersion}`)) {
+      throw new Error(`No summary log template version ${templateVersion}`)
+    }
+    return templateFile.replace(
+      'resources/templates/',
+      `resources/templates/${templateVersion}/`
+    )
   }
   return year === 2026
     ? templateFile

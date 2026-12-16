@@ -290,6 +290,8 @@ function generateAccNumber(wasteProcessingType, suffix, nation, orgId) {
  *   rejects wholesale rather than validates.
  * @param {number} [options.year] - the year whose template to fill, and which
  *   its drawn dates stay in.
+ * @param {string|null} [options.templateVersion] - an earlier version of the
+ *   year's template to fill, e.g. 2027.02. Omitted, the year's latest.
  * @param {boolean} [options.silentLogging]
  * @returns {Promise<string>} the path the workbook was written to
  */
@@ -308,6 +310,7 @@ export async function generateSpreadsheetData(options = {}) {
     rows = null,
     unreadable = false,
     year = 2026,
+    templateVersion = null,
     silentLogging = false
   } = options
 
@@ -338,7 +341,8 @@ export async function generateSpreadsheetData(options = {}) {
     const config = PROCESSING_TYPE_CONFIG[wasteProcessingType]
 
     const { worksheets } = config
-    const templateFile = filename ?? templateFileFor(config.templateFile, year)
+    const templateFile =
+      filename ?? templateFileFor(config.templateFile, year, templateVersion)
 
     if (rows !== null) {
       const renderable = worksheets
@@ -478,7 +482,7 @@ export async function generateSpreadsheetData(options = {}) {
 
     const sheetsSuffix = sheets !== null ? `_sheets${sheets.join('-')}` : ''
     // Keeps a log for another year from overwriting this year's.
-    const yearSuffix = year === 2026 ? '' : `_${year}`
+    const yearSuffix = year === 2026 ? '' : `_${templateVersion ?? year}`
 
     let outputFile
     if (!wasteProcessingType.startsWith('regOnly')) {

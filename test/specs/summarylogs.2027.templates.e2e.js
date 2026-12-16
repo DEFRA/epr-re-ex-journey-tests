@@ -123,6 +123,21 @@ test.describe('2027 summary log upload @summaryLogs2027', () => {
     await submitFor2027(page, summaryLog)
   })
 
+  // 2027.02 was published before 2027.03, so operators may hold logs built on it.
+  test('A registered-only reprocessor uploads and submits a 2027 summary log on the 2027.02 template', async ({
+    page
+  }) => {
+    const { refNo, email, regNumber } = await seedRegisteredOnly('Reprocessor')
+    const summaryLog = await summaryLog2027({
+      wasteProcessingType: 'regOnlyReprocessor',
+      regNumber,
+      templateVersion: '2027.02'
+    })
+
+    await createLinkAndLogin(page, refNo, email)
+    await submitFor2027(page, summaryLog)
+  })
+
   test('A registered-only exporter uploads and submits a 2027 summary log', async ({
     page
   }) => {
