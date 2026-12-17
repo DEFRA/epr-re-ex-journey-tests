@@ -341,6 +341,13 @@ describe('summary log spreadsheet generator', () => {
       )
     })
 
+    it('rejects a template version from another year', async () => {
+      await assert.rejects(
+        render({ numberOfRows: 1, year: 2026, templateVersion: '2027.02' }),
+        /Template version 2027.02 is not a 2026 version/
+      )
+    })
+
     it('fills the 2027 exporter template, whose row ID formula is shared across two columns', async () => {
       const sheet = await renderSheet(
         {

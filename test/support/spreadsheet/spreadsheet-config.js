@@ -161,6 +161,11 @@ export function templateFileFor(
     throw new Error(`No summary log template for ${year}`)
   }
   if (templateVersion !== null) {
+    if (!templateVersion.startsWith(`${year}.`)) {
+      throw new Error(
+        `Template version ${templateVersion} is not a ${year} version`
+      )
+    }
     if (!existsSync(`resources/templates/${templateVersion}`)) {
       throw new Error(`No summary log template version ${templateVersion}`)
     }
