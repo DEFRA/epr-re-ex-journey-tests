@@ -181,7 +181,9 @@ export function templateFileFor(
 
 /**
  * The folder under resources/templates/ holding the template for the year and
- * version, or null for 2026's, which sit at the top.
+ * version, or null for 2026's, which sit at the top. A later year's folder
+ * (2027) holds its latest version; move those files to a version folder
+ * (2027.03) before replacing them, so operators' older logs stay covered.
  *
  * @param {number} year
  * @param {string|null} [templateVersion]
@@ -195,8 +197,7 @@ export function templateFolderFor(year, templateVersion = null) {
 }
 
 /**
- * Whether the suite holds summary log templates for the year: 2026's at the
- * top of the templates folder, each later year's in a folder of its own.
+ * Whether the suite holds summary log templates for the year.
  *
  * @param {number} year
  */
