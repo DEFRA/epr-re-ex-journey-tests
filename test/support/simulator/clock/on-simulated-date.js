@@ -1,15 +1,19 @@
 import { test } from '@playwright/test'
 
+import { instantOf } from './simulated-dates.js'
+
+/** @import { SimulatedDate } from './simulated-dates.js' */
+
 /**
- * Runs the enclosing describe only on a stack started on the simulated clock
- * at that instant (`simulated-clock-start`). Nothing moves the clock during a
- * run, so specs for every date run in parallel, each on its own stack.
+ * Runs the enclosing describe only on the leg started on that simulated date
+ * (`simulated-date`). Nothing moves the clock during a run, so specs for every
+ * date run in parallel, each on its own stack.
  *
- * @param {string} instant
+ * @param {SimulatedDate} name
  */
-export const onSimulatedDate = (instant) =>
+export const onSimulatedDate = (name) =>
   test.skip(
     Date.parse(process.env.PW_SIMULATED_CLOCK_START ?? '') !==
-      Date.parse(instant),
-    `runs only on a stack started on the simulated clock at ${instant}`
+      Date.parse(instantOf(name)),
+    `runs only on the ${name} leg`
   )

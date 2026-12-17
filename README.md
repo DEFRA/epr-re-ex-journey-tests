@@ -443,12 +443,12 @@ Each run of `run-journey-tests` brings up its own stack, so a pull request can r
 - `test-scope`: `all` (the default), `frontend` (the specs outside `admin/`) or `admin`.
 - `test-suite`: `all` (the default) or `e2e`, which both run the browser specs.
 - `december-scope`: `all`, `only` (the `@decWaste` specs) or `exclude`. The two smoke journeys that branch on the December window carry `@decWindowOpen`, so `only` runs them with the window open. `exclude` still runs them with it closed.
-- `simulated-clock-start`: an instant, for example `2027-03-21T12:00:00Z`. The stack starts on the simulated clock at that instant and runs only the `@simulatedClock` specs. It takes no shard. Left empty, every `@simulatedClock` spec is left out.
+- `simulated-date`: a date's name in `test/support/simulator/clock/simulated-dates.json`, for example `2026-activities-closed`. The stack starts on the simulated clock at its instant and runs only the `@simulatedClock` specs. It takes no shard. Left empty, every `@simulatedClock` spec is left out.
 - `shard`: `current/total`, for example `2/3`. It splits the browser specs in scope by file, dealt out round-robin so that the heavy `summarylogs.*` files land in different shards. Playwright's own `--shard` splits contiguously and puts them together. It needs `test-suite: e2e` and a `december-scope` other than `only`. Files are dealt out before the tags are matched, so a selection only a few files carry, such as `@decWaste`, would leave some shards with no test.
 
 `npm run test:github:browser` runs `bin/run-browser-specs.js`, which turns these into Playwright arguments (`test/support/playwright-args.js`, unit tested) and starts Playwright with them; any extra arguments, such as `--list`, are passed on. The generator smoke steps run on one leg only: the first shard, or the unsharded leg that is neither December-only nor on the simulated clock.
 
-This repository's own pull request workflow runs the `baseline` `e2e` specs (`december-scope: exclude`) as three shards, the `december` specs as one leg and one leg per simulated date, and `tests-gate` still reports the single required check.
+This repository's own pull request workflow runs the `baseline` `e2e` specs (`december-scope: exclude`) as three shards, the `december` specs as one leg and one leg per simulated date, and `tests-gate` still reports the single required check. The epr-backend and epr-frontend pull request workflows run the same simulated-date legs.
 
 ### Specs on the simulated clock
 
@@ -456,15 +456,17 @@ Some specs need a date other than today, such as a day after a deadline. Each le
 
 - The spec files for a date run in parallel, with the usual workers and retries; the tests in one file run in order.
 - A describe names its date with `onSimulatedDate(...)`, and runs only on that leg.
-- A new date is one matrix entry; a new spec for an existing date needs none.
+- `test/support/simulator/clock/simulated-dates.json` holds each date's instant, so moving a date changes only that file, for every repository that runs the leg.
+- A new date is one entry in that file and one matrix entry in each of this repository, epr-backend and epr-frontend. A new spec for an existing date needs none.
 
-| Leg                      | Starts on            | 2026 activity windows |
-| ------------------------ | -------------------- | --------------------- |
-| `2026-activities-open`   | 2027-01-20T12:00:00Z | all open              |
-| `2026-activities-closed` | 2027-03-21T12:00:00Z | all closed            |
+| Leg                      | 2026 activity windows |
+| ------------------------ | --------------------- |
+| `2026-activities-open`   | all open              |
+| `2026-activities-closed` | all closed            |
 
 - The 2026 windows close on 31 January 2027 (PRN issuing, December waste), 27 February 2027 (accredited summary logs, annual report) and 20 March 2027 (registered-only summary logs).
 - A spec for any 2026 window checks it open on the first leg and closed on the second; neither needs a new leg.
+- Both start at midday, before British Summer Time, so UTC is UK time.
 
 ## BrowserStack
 

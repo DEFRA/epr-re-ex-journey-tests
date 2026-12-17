@@ -29,8 +29,8 @@ inputs:
   december-window-start:
     description: explicit override for DECEMBER_WASTE_WINDOW_START; empty lets the action derive one from december-scope (see "Resolve the December window" below)
     default: ''
-  simulated-clock-start:
-    description: "ISO instant the whole stack starts on, for example '2027-01-20T12:00:00Z' (compose.clock.yml); runs only the @simulatedClock specs, each describe only on the date it names. Empty runs everything else on real time"
+  simulated-date:
+    description: "name of a date in test/support/simulator/clock/simulated-dates.json, for example '2026-activities-closed'; the whole stack starts on its instant (compose.clock.yml) and runs only the @simulatedClock specs, each describe only on the date it names. Empty runs everything else on real time"
     default: ''
   artifact-suffix:
     description: appended to this run's uploaded artifact names, so parallel matrix legs don't collide
@@ -60,10 +60,10 @@ runs:
 
     # The few clock specs a date runs would leave most shards empty.
     - name: Check the simulated clock inputs
-      if: inputs.simulated-clock-start != '' && inputs.shard != ''
+      if: inputs.simulated-date != '' && inputs.shard != ''
       shell: bash
       run: |
-        echo "::error::simulated-clock-start takes no shard"
+        echo "::error::simulated-date takes no shard"
         exit 1
 
     - name: Checkout repository if not called by Journey Test PR
@@ -173,6 +173,25 @@ runs:
       shell: bash
       run: echo "start=$(TZ=Europe/London date -d tomorrow +%m-%d)T00:00" >> "$GITHUB_OUTPUT"
 
+    # Read from this repository's checkout, so a matching branch's dates apply.
+    - name: Resolve the simulated date
+      if: inputs.simulated-date != ''
+      id: simulated-clock
+      shell: bash
+      env:
+        SIMULATED_DATE: ${{ inputs.simulated-date }}
+      run: |
+        dates=test/support/simulator/clock/simulated-dates.json
+        if [ ! -f "$dates" ]; then
+          echo "::error::this journey-tests branch has no $dates: rebase it on main"
+          exit 1
+        fi
+        start=$(jq -er --arg name "$SIMULATED_DATE" '.[$name]' "$dates") || {
+          echo "::error::unknown simulated-date '$SIMULATED_DATE': see test/support/simulator/clock/simulated-dates.json"
+          exit 1
+        }
+        echo "start=$start" >> "$GITHUB_OUTPUT"
+
     # Starts in the background so the builds of any matching branches and the
     # image pulls overlap the installs below. Each EPR_* value prefers the
     # caller-supplied commit, falls back to the matching branch's short SHA,
@@ -187,7 +206,7 @@ runs:
         EPR_BACKEND: ${{ inputs.epr-backend }}
         EPR_RE_EX_ADMIN_FRONTEND: ${{ inputs.epr-re-ex-admin-frontend }}
         DECEMBER_WASTE_WINDOW_START: ${{ inputs.december-window-start || steps.december-window.outputs.start }}
-        SIMULATED_CLOCK_START: ${{ inputs.simulated-clock-start }}
+        SIMULATED_CLOCK_START: ${{ steps.simulated-clock.outputs.start }}
       run: |
         # On the simulated clock every container starts on the given instant.
         compose_files=(-f compose.yml)
@@ -255,7 +274,7 @@ runs:
     # different template and a different worksheet config, so all five run -
     # ~13s for the set.
     - name: Smoke the spreadsheet generators
-      if: inputs.december-scope != 'only' && inputs.simulated-clock-start == '' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
+      if: inputs.december-scope != 'only' && inputs.simulated-date == '' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
       shell: bash
       run: |
         for variant in exporter input output regOnlyExporter regOnlyReprocessor; do
@@ -304,7 +323,7 @@ runs:
         PW_SUITE: ${{ inputs.test-suite }}
         PW_DECEMBER: ${{ inputs.december-scope }}
         PW_SHARD: ${{ inputs.shard }}
-        PW_SIMULATED_CLOCK_START: ${{ inputs.simulated-clock-start }}
+        PW_SIMULATED_CLOCK_START: ${{ steps.simulated-clock.outputs.start }}
         DECEMBER_WASTE_WINDOW_START: ${{ inputs.december-window-start || steps.december-window.outputs.start }}
       run: |
         npm run clean
@@ -318,7 +337,7 @@ runs:
     # failure only touches FAILED rather than exiting non-zero, so this still
     # runs and reports independently.
     - name: Smoke the API data generators
-      if: inputs.december-scope != 'only' && inputs.simulated-clock-start == '' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
+      if: inputs.december-scope != 'only' && inputs.simulated-date == '' && (inputs.shard == '' || startsWith(inputs.shard, '1/'))
       shell: bash
       run: npm run generatedata:withLinking
 
