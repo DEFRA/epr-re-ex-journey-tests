@@ -120,11 +120,11 @@ jobs:
           # "Specs on the simulated clock").
           - name: 2026-activities-open
             december-scope: exclude
-            simulated-clock-start: '2027-01-20T12:00:00Z'
+            simulated-date: 2026-activities-open
             suffix: -2026-activities-open
           - name: 2026-activities-closed
             december-scope: exclude
-            simulated-clock-start: '2027-03-21T12:00:00Z'
+            simulated-date: 2026-activities-closed
             suffix: -2026-activities-closed
     steps:
       - name: Checkout journey-tests repo
@@ -138,7 +138,7 @@ jobs:
           december-scope: ${{ matrix.december-scope }}
           test-suite: e2e
           shard: ${{ matrix.shard }}
-          simulated-clock-start: ${{ matrix.simulated-clock-start }}
+          simulated-date: ${{ matrix.simulated-date }}
           artifact-suffix: ${{ matrix.suffix }}
 
   # Aggregate gate carrying the exact name the branch ruleset requires; matrix
