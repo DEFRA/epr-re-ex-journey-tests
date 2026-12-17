@@ -169,17 +169,29 @@ export function templateFileFor(
     if (!existsSync(`resources/templates/${templateVersion}`)) {
       throw new Error(`No summary log template version ${templateVersion}`)
     }
-    return templateFile.replace(
-      'resources/templates/',
-      `resources/templates/${templateVersion}/`
-    )
   }
-  return year === 2026
+  const folder = templateFolderFor(year, templateVersion)
+  return folder === null
     ? templateFile
     : templateFile.replace(
         'resources/templates/',
-        `resources/templates/${year}/`
+        `resources/templates/${folder}/`
       )
+}
+
+/**
+ * The folder under resources/templates/ holding the template for the year and
+ * version, or null for 2026's, which sit at the top.
+ *
+ * @param {number} year
+ * @param {string|null} [templateVersion]
+ * @returns {string|null}
+ */
+export function templateFolderFor(year, templateVersion = null) {
+  if (year === 2026) {
+    return null
+  }
+  return templateVersion ?? String(year)
 }
 
 /**
@@ -189,5 +201,6 @@ export function templateFileFor(
  * @param {number} year
  */
 export function hasSummaryLogTemplate(year) {
-  return year === 2026 || existsSync(`resources/templates/${year}`)
+  const folder = templateFolderFor(year)
+  return folder === null || existsSync(`resources/templates/${folder}`)
 }

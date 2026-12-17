@@ -4,7 +4,8 @@ import { MATERIALS } from './shared-spreadsheet-values.js'
 import {
   PROCESSING_TYPE_CONFIG,
   WORKSHEET_CONFIG,
-  templateFileFor
+  templateFileFor,
+  templateFolderFor
 } from './spreadsheet-config.js'
 import {
   generateRegNumber as buildRegNumber,
@@ -481,14 +482,14 @@ export async function generateSpreadsheetData(options = {}) {
     const safeReg = sanitiseFilenameComponent(registrationNumber)
 
     const sheetsSuffix = sheets !== null ? `_sheets${sheets.join('-')}` : ''
-    // Keeps a log for another year from overwriting this year's.
-    const yearSuffix = year === 2026 ? '' : `_${templateVersion ?? year}`
+    const templateFolder = templateFolderFor(year, templateVersion)
+    const templateSuffix = templateFolder === null ? '' : `_${templateFolder}`
 
     let outputFile
     if (!wasteProcessingType.startsWith('regOnly')) {
-      outputFile = `data/${safeType}_${safeAcc}_${safeReg}${sheetsSuffix}${yearSuffix}.xlsx`
+      outputFile = `data/${safeType}_${safeAcc}_${safeReg}${sheetsSuffix}${templateSuffix}.xlsx`
     } else {
-      outputFile = `data/${safeType}_${safeReg}${sheetsSuffix}${yearSuffix}.xlsx`
+      outputFile = `data/${safeType}_${safeReg}${sheetsSuffix}${templateSuffix}.xlsx`
     }
     // data/ is gitignored, so it is absent in a fresh clone or worktree.
     await mkdir(dirname(outputFile), { recursive: true })
