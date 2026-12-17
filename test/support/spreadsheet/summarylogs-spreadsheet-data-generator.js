@@ -4,7 +4,8 @@ import { MATERIALS } from './shared-spreadsheet-values.js'
 import {
   PROCESSING_TYPE_CONFIG,
   WORKSHEET_CONFIG,
-  templateFileFor
+  templateFileFor,
+  templateFolderFor
 } from './spreadsheet-config.js'
 import {
   generateRegNumber as buildRegNumber,
@@ -290,6 +291,8 @@ function generateAccNumber(wasteProcessingType, suffix, nation, orgId) {
  *   rejects wholesale rather than validates.
  * @param {number} [options.year] - the year whose template to fill, and which
  *   its drawn dates stay in.
+ * @param {string|null} [options.templateVersion] - an earlier version of the
+ *   year's template to fill, e.g. 2027.02. Omitted, the year's latest.
  * @param {boolean} [options.silentLogging]
  * @returns {Promise<string>} the path the workbook was written to
  */
@@ -308,6 +311,7 @@ export async function generateSpreadsheetData(options = {}) {
     rows = null,
     unreadable = false,
     year = 2026,
+    templateVersion = null,
     silentLogging = false
   } = options
 
@@ -338,7 +342,8 @@ export async function generateSpreadsheetData(options = {}) {
     const config = PROCESSING_TYPE_CONFIG[wasteProcessingType]
 
     const { worksheets } = config
-    const templateFile = filename ?? templateFileFor(config.templateFile, year)
+    const templateFile =
+      filename ?? templateFileFor(config.templateFile, year, templateVersion)
 
     if (rows !== null) {
       const renderable = worksheets
@@ -477,14 +482,14 @@ export async function generateSpreadsheetData(options = {}) {
     const safeReg = sanitiseFilenameComponent(registrationNumber)
 
     const sheetsSuffix = sheets !== null ? `_sheets${sheets.join('-')}` : ''
-    // Keeps a log for another year from overwriting this year's.
-    const yearSuffix = year === 2026 ? '' : `_${year}`
+    const templateFolder = templateFolderFor(year, templateVersion)
+    const templateSuffix = templateFolder === null ? '' : `_${templateFolder}`
 
     let outputFile
     if (!wasteProcessingType.startsWith('regOnly')) {
-      outputFile = `data/${safeType}_${safeAcc}_${safeReg}${sheetsSuffix}${yearSuffix}.xlsx`
+      outputFile = `data/${safeType}_${safeAcc}_${safeReg}${sheetsSuffix}${templateSuffix}.xlsx`
     } else {
-      outputFile = `data/${safeType}_${safeReg}${sheetsSuffix}${yearSuffix}.xlsx`
+      outputFile = `data/${safeType}_${safeReg}${sheetsSuffix}${templateSuffix}.xlsx`
     }
     // data/ is gitignored, so it is absent in a fresh clone or worktree.
     await mkdir(dirname(outputFile), { recursive: true })

@@ -147,26 +147,61 @@ export const PROCESSING_TYPE_CONFIG = {
  *
  * @param {string} templateFile - the processing type's 2026 template
  * @param {number} [year]
+ * @param {string|null} [templateVersion] - an earlier published version of
+ *   the year's template, e.g. 2027.02, which operators may still upload.
+ *   Omitted, the year's latest.
  * @returns {string}
  */
-export function templateFileFor(templateFile, year = 2026) {
+export function templateFileFor(
+  templateFile,
+  year = 2026,
+  templateVersion = null
+) {
   if (!hasSummaryLogTemplate(year)) {
     throw new Error(`No summary log template for ${year}`)
   }
-  return year === 2026
+  if (templateVersion !== null) {
+    if (!templateVersion.startsWith(`${year}.`)) {
+      throw new Error(
+        `Template version ${templateVersion} is not a ${year} version`
+      )
+    }
+    if (!existsSync(`resources/templates/${templateVersion}`)) {
+      throw new Error(`No summary log template version ${templateVersion}`)
+    }
+  }
+  const folder = templateFolderFor(year, templateVersion)
+  return folder === null
     ? templateFile
     : templateFile.replace(
         'resources/templates/',
-        `resources/templates/${year}/`
+        `resources/templates/${folder}/`
       )
 }
 
 /**
- * Whether the suite holds summary log templates for the year: 2026's at the
- * top of the templates folder, each later year's in a folder of its own.
+ * The folder under resources/templates/ holding the template for the year and
+ * version, or null for 2026's, which sit at the top. A later year's folder
+ * (2027) holds its latest version; move those files to a version folder
+ * (2027.03) before replacing them, so operators' older logs stay covered.
+ *
+ * @param {number} year
+ * @param {string|null} [templateVersion]
+ * @returns {string|null}
+ */
+export function templateFolderFor(year, templateVersion = null) {
+  if (year === 2026) {
+    return null
+  }
+  return templateVersion ?? String(year)
+}
+
+/**
+ * Whether the suite holds summary log templates for the year.
  *
  * @param {number} year
  */
 export function hasSummaryLogTemplate(year) {
-  return year === 2026 || existsSync(`resources/templates/${year}`)
+  const folder = templateFolderFor(year)
+  return folder === null || existsSync(`resources/templates/${folder}`)
 }
