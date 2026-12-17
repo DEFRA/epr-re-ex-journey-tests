@@ -1,14 +1,9 @@
-import { readFileSync } from 'node:fs'
+import simulatedDates from './simulated-dates.json' with { type: 'json' }
 
-/** @type {Readonly<Record<string, string>>} */
-const simulatedDates = Object.freeze(
-  JSON.parse(
-    readFileSync(new URL('./simulated-dates.json', import.meta.url), 'utf8')
-  )
-)
+/** @typedef {keyof typeof simulatedDates} SimulatedDate */
 
 /**
- * @param {string} name a leg's simulated date, for example '2026-activities-closed'
+ * @param {SimulatedDate} name a leg's simulated date, for example '2026-activities-closed'
  * @returns {string} the instant the leg's stack starts on
  */
 export const instantOf = (name) => {

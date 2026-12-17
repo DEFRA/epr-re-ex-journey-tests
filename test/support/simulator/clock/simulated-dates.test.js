@@ -10,6 +10,7 @@ describe('instantOf', () => {
 
   it('should refuse a simulated date it does not know', () => {
     assert.throws(
+      // @ts-expect-error an unknown name is what is being refused
       () => instantOf('2026-activities-ajar'),
       /unknown simulated date: 2026-activities-ajar/
     )
