@@ -56,9 +56,10 @@ sees today's date.
 These specs need the stack started on a set date, and tell Playwright which one through `PW_SIMULATED_CLOCK_START`. A describe for another date skips:
 
 ```bash
-printf 2027-03-21T12:00:00Z > test/support/simulator/clock/clock.txt
+start=$(jq -r '."2026-activities-closed"' test/support/simulator/clock/simulated-dates.json)
+printf '%s' "$start" > test/support/simulator/clock/clock.txt
 docker compose -f compose.yml -f compose.clock.yml up -d
-PW_SIMULATED_CLOCK_START=2027-03-21T12:00:00Z npm run test:local -- --grep @simulatedClock
+PW_SIMULATED_CLOCK_START=$start npm run test:local -- --grep @simulatedClock
 ```
 
 Bring the stack down before starting it on another date: the clock only moves forwards.

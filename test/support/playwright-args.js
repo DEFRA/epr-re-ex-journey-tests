@@ -3,7 +3,7 @@ import { shardFilePatterns, specFilter } from './shard.js'
 export const DECEMBER_TAG = '@decWaste'
 const DECEMBER_ONLY_PATTERN = `${DECEMBER_TAG}|@decWindowOpen`
 export const SIMULATED_CLOCK_TAG = '@simulatedClock'
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/
+export const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/
 
 /** @type {Record<string, (file: string) => boolean>} */
 const scopes = {

@@ -181,7 +181,12 @@ runs:
       env:
         SIMULATED_DATE: ${{ inputs.simulated-date }}
       run: |
-        start=$(jq -er --arg name "$SIMULATED_DATE" '.[$name]' test/support/simulator/clock/simulated-dates.json) || {
+        dates=test/support/simulator/clock/simulated-dates.json
+        if [ ! -f "$dates" ]; then
+          echo "::error::this journey-tests branch has no $dates: rebase it on main"
+          exit 1
+        fi
+        start=$(jq -er --arg name "$SIMULATED_DATE" '.[$name]' "$dates") || {
           echo "::error::unknown simulated-date '$SIMULATED_DATE': see test/support/simulator/clock/simulated-dates.json"
           exit 1
         }
