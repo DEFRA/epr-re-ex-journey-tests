@@ -55,7 +55,7 @@ ignore:
           fast-csv 4.x reaches us only through exceljs 4.4.0, which needs
           ^4.3.1, and the fix is fast-csv 5.0.9. The journey tests and data
           generators call only the xlsx API of exceljs and never its csv
-          reader or writer, so fast-csv never runs. Test-only tooling.
+          reader or writer, so fast-csv's parser is never called. Test-only tooling.
         expires: 2027-03-18T00:00:00.000Z
   'SNYK-JS-FASTCSVPARSE-24506685':
     - 'exceljs > *':
@@ -63,10 +63,19 @@ ignore:
           @fast-csv/parse 4.x reaches us only through exceljs 4.4.0 > fast-csv
           ^4.3.1, and the fix is 5.0.9. The journey tests and data generators
           call only the xlsx API of exceljs and never its csv reader, so the
-          parser never runs. Test-only tooling.
+          parser is never called. Test-only tooling.
         expires: 2027-03-18T00:00:00.000Z
   'SNYK-JS-JSZIP-24427184':
-    - '*':
+    - 'jszip':
+        reason: >-
+          Directory traversal in jszip, which has no patched release. The sink
+          is a caller writing entries to disk under their archive names. The
+          seeding helper and exceljs open xlsx workbooks in memory, read and
+          replace entries by fixed paths and write the whole zip back out, and
+          nothing extracts entries to the filesystem. The workbooks are the
+          repo's own fixtures. Test-only tooling.
+        expires: 2027-03-18T00:00:00.000Z
+    - 'exceljs > jszip':
         reason: >-
           Directory traversal in jszip, which has no patched release. The sink
           is a caller writing entries to disk under their archive names. The
