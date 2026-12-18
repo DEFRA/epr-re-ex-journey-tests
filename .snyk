@@ -28,89 +28,12 @@ ignore:
           release off glob 7. The globs are never fed attacker-controlled
           patterns. Test-only spreadsheet generators, not a production path.
         expires: 2027-02-16T00:00:00.000Z
-  # Uncaught RangeError in parse5 when the input holds two consecutive low
-  # surrogates. parse5 reaches us only via browserstack-node-sdk > cheerio,
-  # which the SDK pins exactly at 1.0.0-rc.11 (parse5 ^7). The SDK uses cheerio
-  # only in mergeHtmlReport, to merge the HTML report files its own run wrote.
-  # The fix is parse5 8.1.1; no 7.x release is patched.
-  'SNYK-JS-PARSE5-22742152':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Uncaught exception in parse5 7.x on two consecutive low surrogates,
-          reached only through browserstack-node-sdk > cheerio 1.0.0-rc.11,
-          which needs parse5 ^7. The SDK parses only the HTML report files its
-          own run wrote. Fix is parse5 8.1.1 and no 7.x release is patched.
-          Test-only BrowserStack tooling, not a production path.
-        expires: 2027-02-23T00:00:00.000Z
   'SNYK-JS-GLOB-23745862':
     - 'exceljs > *':
         reason: >-
           Test-only spreadsheet generators. glob 7 via exceljs; no 7.x patch
           and exceljs cannot take glob 14. Callers pass no absolute ignore
           patterns. Remove when exceljs drops glob 7.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-CSSWHAT-24019606':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. css-what 6 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is css-what 8. Selectors come from the SDK,
-          not test input. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-CSSWHAT-24019615':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. css-what 6 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is css-what 8. Selectors come from the SDK,
-          not test input. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-CSSWHAT-24019618':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. css-what 6 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is css-what 8. Selectors come from the SDK,
-          not test input. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-DOMUTILS-23745866':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
-          own run wrote. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-DOMUTILS-23745867':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
-          own run wrote. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-DOMUTILS-23745869':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
-          own run wrote. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-DOMUTILS-23745872':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
-          own run wrote. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-DOMUTILS-23745877':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
-          own run wrote. Remove when the SDK drops cheerio rc.11.
-        expires: 2027-03-09T00:00:00.000Z
-  'SNYK-JS-DOMUTILS-23745880':
-    - 'browserstack-node-sdk > *':
-        reason: >-
-          Test-only BrowserStack tooling. domutils 3 via the SDK's pinned
-          cheerio 1.0.0-rc.11; fix is domutils 4. Parses only reports the SDK's
-          own run wrote. Remove when the SDK drops cheerio rc.11.
         expires: 2027-03-09T00:00:00.000Z
   'SNYK-JS-NODEFETCH-23982455':
     - 'browserstack-node-sdk > *':
@@ -126,3 +49,29 @@ ignore:
           no patched release in any line (Snyk flags all versions, 8.x too),
           via the SDK's gRPC clients. Remove when a patched protobufjs ships.
         expires: 2027-03-09T00:00:00.000Z
+  'SNYK-JS-FASTCSV-24506686':
+    - 'exceljs > *':
+        reason: >-
+          fast-csv 4.x reaches us only through exceljs 4.4.0, which needs
+          ^4.3.1, and the fix is fast-csv 5.0.9. The journey tests and data
+          generators call only the xlsx API of exceljs and never its csv
+          reader or writer, so fast-csv never runs. Test-only tooling.
+        expires: 2027-03-18T00:00:00.000Z
+  'SNYK-JS-FASTCSVPARSE-24506685':
+    - 'exceljs > *':
+        reason: >-
+          @fast-csv/parse 4.x reaches us only through exceljs 4.4.0 > fast-csv
+          ^4.3.1, and the fix is 5.0.9. The journey tests and data generators
+          call only the xlsx API of exceljs and never its csv reader, so the
+          parser never runs. Test-only tooling.
+        expires: 2027-03-18T00:00:00.000Z
+  'SNYK-JS-JSZIP-24427184':
+    - '*':
+        reason: >-
+          Directory traversal in jszip, which has no patched release. The sink
+          is a caller writing entries to disk under their archive names. The
+          seeding helper and exceljs open xlsx workbooks in memory, read and
+          replace entries by fixed paths and write the whole zip back out, and
+          nothing extracts entries to the filesystem. The workbooks are the
+          repo's own fixtures. Test-only tooling.
+        expires: 2027-03-18T00:00:00.000Z
