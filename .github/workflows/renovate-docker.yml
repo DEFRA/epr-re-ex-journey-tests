@@ -13,6 +13,8 @@ permissions:
 jobs:
   renovate:
     runs-on: ubuntu-latest
+    env:
+      LOG_LEVEL: debug
     steps:
       - uses: DEFRA/epr-re-ex-service/.github/actions/renovate-docker@main
         with:
