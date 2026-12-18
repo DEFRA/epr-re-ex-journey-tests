@@ -189,7 +189,8 @@ services:
     healthcheck:
       test: ['CMD', 'curl', 'http://localhost:3010/health']
       interval: 3s
-      start_period: 2s
+      # Busy CI runners start the stub in more than 2s; healthy as soon as it answers
+      start_period: 30s
       retries: 3
 
   # Mocks the external waste-organisations lookup API that epr-frontend
