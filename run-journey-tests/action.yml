@@ -346,6 +346,8 @@ runs:
       run: |
         docker compose logs > logs.txt
         docker ps
+        docker compose ps -aq | xargs -r docker inspect --format \
+          '{{.Name}} started {{.State.StartedAt}}{{if .State.Health}} {{.State.Health.Status}} {{json .State.Health.Log}}{{end}}'
       shell: bash
 
     - name: Upload allure report
