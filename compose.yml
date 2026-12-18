@@ -29,12 +29,13 @@
 ################################################################################
 name: epr-re-ex-journey-tests
 
-# The Defra ID and Entra ID stubs can take 13 seconds to start listening on
-# GitHub's ubuntu-26.04 runners, where they start alongside other services.
+# On GitHub's ubuntu-26.04 runners the Defra ID and Entra ID stubs have taken
+# up to 14 seconds from starting to listening.
 x-stub-health-timing: &stub-health-timing
   interval: 3s
   start_period: 30s
   start_interval: 1s
+  timeout: 2s
   retries: 3
 
 services:
@@ -180,7 +181,7 @@ services:
       USE_SINGLE_INSTANCE_CACHE: true
     healthcheck:
       <<: *stub-health-timing
-      test: ['CMD', 'curl', 'http://localhost:3200/health']
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3200/health']
 
   # Simulates Entra ID (Microsoft) sign-in: used for epr-backend's
   # service-to-service auth and for epr-re-ex-admin-frontend's browser login.
@@ -194,7 +195,7 @@ services:
       STUB_INTERNAL_URL: http://entra-stub:3010
     healthcheck:
       <<: *stub-health-timing
-      test: ['CMD', 'curl', 'http://localhost:3010/health']
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3010/health']
 
   # Mocks the external waste-organisations lookup API that epr-frontend
   # calls, via the stub mapping at compose/wire-mock/mappings, copied from
