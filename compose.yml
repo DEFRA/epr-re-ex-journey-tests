@@ -30,7 +30,7 @@
 name: epr-re-ex-journey-tests
 
 # On GitHub's ubuntu-26.04 runners the Defra ID and Entra ID stubs have taken
-# up to 14 seconds from starting to listening.
+# up to 15 seconds from starting to listening.
 x-stub-health-timing: &stub-health-timing
   interval: 3s
   start_period: 30s
