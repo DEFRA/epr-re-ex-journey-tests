@@ -344,8 +344,11 @@ runs:
     - name: debug
       if: always()
       run: |
-        docker compose logs > logs.txt
+        docker compose logs --timestamps > logs.txt
         docker ps
+        docker compose ps -aq | xargs -r docker inspect --format \
+          '{{.Name}} started {{.State.StartedAt}}{{if .State.Health}} {{.State.Health.Status}} {{json .State.Health.Log}}{{end}}' \
+          || echo "::warning::could not read the containers' health probes"
       shell: bash
 
     - name: Upload allure report
