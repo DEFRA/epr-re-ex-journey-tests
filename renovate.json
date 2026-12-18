@@ -23,6 +23,12 @@
     {
       "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"],
       "groupName": "playwright"
+    },
+    {
+      "description": "MCR tags carry no release timestamp, so minimumReleaseAge holds the Playwright image forever; the @playwright/test release age still gates the group",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mcr.microsoft.com/playwright"],
+      "minimumReleaseAge": "0 days"
     }
   ]
 }
