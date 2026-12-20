@@ -76,7 +76,7 @@
     "decimal.js": "10.6.0",
     "esm-module-alias": "2.2.1",
     "exceljs": "4.4.0",
-    "global-agent": "4.1.8",
+    "global-agent": "4.1.10",
     "jszip": "3.10.2",
     "lighthouse": "13.8.0",
     "pino": "10.4.0",
