@@ -35,6 +35,10 @@ class WasteRecordsPage extends Page {
     return this.page.getByRole('link', { name: 'Manage reports', exact: true })
   }
 
+  closingSoonBanners() {
+    return this.page.getByTestId('closing-soon-banner')
+  }
+
   async expectYear(year) {
     await this.expectYearShown(
       this.heading(),
