@@ -35,6 +35,19 @@ export const MONTHS_OF_THE_YEAR = [
 ]
 
 /**
+ * A date as the PRN tables show it, with a three-letter month: "21 Dec 2026"
+ * for "21 December 2026".
+ *
+ * @param {string} longDate
+ * @returns {string}
+ */
+export const tableDateOf = (longDate) =>
+  MONTHS_OF_THE_YEAR.reduce(
+    (date, month) => date.replace(month, month.slice(0, 3)),
+    longDate
+  )
+
+/**
  * Whether PRNs and PERNs can still be raised for an accreditation of
  * `relevantYear`. As the backend does, in UTC, the year stays open until the
  * end of 31 January after it.

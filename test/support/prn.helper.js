@@ -4,7 +4,7 @@ import { PRNViewPage } from 'page-objects/prn.view.page.js'
 import { CreatePRNPage } from 'page-objects/create.prn.page.js'
 import { PRNDashboardPage } from 'page-objects/prn.dashboard.page.js'
 import { PRNIssuedPage } from 'page-objects/prn.issued.page.js'
-import { todayddMMMMyyyy } from './date.js'
+import { tableDateOf, todayddMMMMyyyy } from './date.js'
 import { registrationStartYear } from './seeding/summary-logs.js'
 import { PRNCreatedPage } from 'page-objects/prn.created.page.js'
 import { ConfirmCancelPRNPage } from 'page-objects/confirm.cancel.prn.page.js'
@@ -150,7 +150,9 @@ export class PrnHelper {
     expect(awaitingRow.get('Producer or compliance scheme')).toEqual(
       prnDetails.tradingName
     )
-    expect(awaitingRow.get('Date created')).toEqual(prnDetails.createdDate)
+    expect(awaitingRow.get('Date created')).toEqual(
+      tableDateOf(prnDetails.createdDate)
+    )
     expect(awaitingRow.get('Tonnage')).toEqual(
       `${prnDetails.tonnageWordings.integer}`
     )
@@ -167,7 +169,9 @@ export class PrnHelper {
     expect(tableRow.get('Producer or compliance scheme')).toEqual(
       prnDetails.tradingName
     )
-    expect(tableRow.get('Date issued')).toEqual(prnDetails.issuedDate)
+    expect(tableRow.get('Date issued')).toEqual(
+      tableDateOf(prnDetails.issuedDate)
+    )
     expect(tableRow.get('Tonnage')).toEqual(
       `${prnDetails.tonnageWordings.integer}`
     )
