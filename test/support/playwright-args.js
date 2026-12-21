@@ -1,7 +1,9 @@
 import { shardFilePatterns, specFilter } from './shard.js'
 
-const DECEMBER_TAG = '@decWaste'
+export const DECEMBER_TAG = '@decWaste'
 const DECEMBER_ONLY_PATTERN = `${DECEMBER_TAG}|@decWindowOpen`
+export const SIMULATED_CLOCK_TAG = '@simulatedClock'
+export const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/
 
 /** @type {Record<string, (file: string) => boolean>} */
 const scopes = {
@@ -45,11 +47,14 @@ const suites = ['all', 'e2e']
 const decemberScopes = ['all', 'only', 'exclude']
 
 /**
+ * A stack started on the simulated clock runs only the specs that need it, as
+ * the rest expect today's date. Any other stack leaves them out.
  * @param {string} suite
  * @param {string} december
+ * @param {string} simulatedClockStart instant the stack started on, or empty
  * @returns {string[]}
  */
-const grepFlags = (suite, december) => {
+const grepFlags = (suite, december, simulatedClockStart) => {
   if (!suites.includes(suite)) {
     throw new Error(`invalid suite for the browser specs: ${suite}`)
   }
@@ -58,9 +63,25 @@ const grepFlags = (suite, december) => {
     throw new Error(`invalid december scope: ${december}`)
   }
 
+  if (simulatedClockStart && !INSTANT.test(simulatedClockStart)) {
+    throw new Error(`invalid simulated clock start: ${simulatedClockStart}`)
+  }
+
+  if (simulatedClockStart && december === 'only') {
+    throw new Error(
+      'a simulated clock stack cannot run december-scope only: both select by --grep'
+    )
+  }
+
+  const leftOut = [
+    ...(december === 'exclude' ? [DECEMBER_TAG] : []),
+    ...(simulatedClockStart ? [] : [SIMULATED_CLOCK_TAG])
+  ]
+
   return [
     ...(december === 'only' ? ['--grep', DECEMBER_ONLY_PATTERN] : []),
-    ...(december === 'exclude' ? ['--grep-invert', DECEMBER_TAG] : [])
+    ...(simulatedClockStart ? ['--grep', SIMULATED_CLOCK_TAG] : []),
+    ...(leftOut.length > 0 ? ['--grep-invert', leftOut.join('|')] : [])
   ]
 }
 
@@ -69,25 +90,38 @@ const grepFlags = (suite, december) => {
  * a few files match would leave some shards with no test to run.
  * @param {string} suite
  * @param {string} december
+ * @param {string} simulatedClockStart
  * @param {string} shard
  */
-const assertShardable = (suite, december, shard) => {
-  if (shard && (suite !== 'e2e' || december === 'only')) {
+const assertShardable = (suite, december, simulatedClockStart, shard) => {
+  if (
+    shard &&
+    (suite !== 'e2e' || december === 'only' || simulatedClockStart)
+  ) {
     throw new Error(
-      `shard needs test-suite e2e without december-scope only, not ${suite} with ${december}`
+      `shard needs test-suite e2e without december-scope only or a simulated clock, not ${suite} with ${december}`
     )
   }
 }
 
 /**
  * @param {string[]} files spec paths relative to test/specs
- * @param {{ scope?: string, suite?: string, december?: string, shard?: string }} selection
+ * @param {{ scope?: string, suite?: string, december?: string, simulatedClockStart?: string, shard?: string }} selection
  * @returns {string[]} arguments for `playwright test`
  */
 export const playwrightArgs = (
   files,
-  { scope = 'all', suite = 'all', december = 'all', shard = '' }
+  {
+    scope = 'all',
+    suite = 'all',
+    december = 'all',
+    simulatedClockStart = '',
+    shard = ''
+  }
 ) => {
-  assertShardable(suite, december, shard)
-  return [...fileFilters(files, scope, shard), ...grepFlags(suite, december)]
+  assertShardable(suite, december, simulatedClockStart, shard)
+  return [
+    ...fileFilters(files, scope, shard),
+    ...grepFlags(suite, december, simulatedClockStart)
+  ]
 }

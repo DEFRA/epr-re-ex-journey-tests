@@ -115,6 +115,17 @@ jobs:
           - name: december
             december-scope: only
             suffix: -december
+          # A stack per date on the simulated clock, which nothing moves, so
+          # its @simulatedClock spec files run in parallel (see the README
+          # "Specs on the simulated clock").
+          - name: 2026-activities-open
+            december-scope: exclude
+            simulated-date: 2026-activities-open
+            suffix: -2026-activities-open
+          - name: 2026-activities-closed
+            december-scope: exclude
+            simulated-date: 2026-activities-closed
+            suffix: -2026-activities-closed
     steps:
       - name: Checkout journey-tests repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -127,6 +138,7 @@ jobs:
           december-scope: ${{ matrix.december-scope }}
           test-suite: e2e
           shard: ${{ matrix.shard }}
+          simulated-date: ${{ matrix.simulated-date }}
           artifact-suffix: ${{ matrix.suffix }}
 
   # Aggregate gate carrying the exact name the branch ruleset requires; matrix

@@ -165,6 +165,21 @@ export async function summaryLogUploadPath(refNo, registrationId, year) {
 }
 
 /**
+ * The summary log upload window for the year, beside its upload address
+ * (ADR 0064).
+ *
+ * @param {string} refNo
+ * @param {string} registrationId
+ * @param {number} year
+ */
+export async function summaryLogUploadWindowPath(refNo, registrationId, year) {
+  const registration = await registrationPath(refNo, registrationId)
+  return (await holdsAccreditation(refNo, registrationId, year))
+    ? `${registration}/accreditations/${year}/summary-log-upload-window`
+    : `${registration}/summary-log-upload-windows/${year}`
+}
+
+/**
  * @param {string} refNo
  * @param {string} registrationId
  * @param {string} summaryLogId

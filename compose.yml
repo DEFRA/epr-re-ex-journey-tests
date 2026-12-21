@@ -29,6 +29,15 @@
 ################################################################################
 name: epr-re-ex-journey-tests
 
+# On GitHub's ubuntu-26.04 runners the Defra ID and Entra ID stubs have taken
+# up to 15 seconds from starting to listening.
+x-stub-health-timing: &stub-health-timing
+  interval: 3s
+  start_period: 30s
+  start_interval: 1s
+  timeout: 2s
+  retries: 3
+
 services:
   mongodb:
     image: mongo:7.0.28@sha256:4510cf3d7050003e958745adb25d2deb3fb907430716162d9cc1a92eda2a6047
@@ -150,7 +159,7 @@ services:
 
   # Simulates Defra ID sign-in for waste-operator users (epr-frontend journeys).
   defra-id-stub:
-    image: defradigital/epr-re-ex-defra-id-stub:0.63.0@sha256:1f38b38c143f26d3db7d39df01801be960fe7fd3d454505202a3119f5c0c02ff
+    image: defradigital/epr-re-ex-defra-id-stub:0.67.0@sha256:b6bad3b441ec9b4e1473dabe29c002c068b4d3bea8bcce2241ce8e33191e9d7b
     networks:
       - cdp-tenant
     ports:
@@ -171,15 +180,13 @@ services:
       STUB_INTERNAL_URL: http://defra-id-stub:3200
       USE_SINGLE_INSTANCE_CACHE: true
     healthcheck:
-      test: ['CMD', 'curl', 'http://localhost:3200/health']
-      interval: 3s
-      start_period: 2s
-      retries: 3
+      <<: *stub-health-timing
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3200/health']
 
   # Simulates Entra ID (Microsoft) sign-in: used for epr-backend's
   # service-to-service auth and for epr-re-ex-admin-frontend's browser login.
   entra-stub:
-    image: defradigital/epr-re-ex-entra-stub:0.212.0@sha256:11eb24d7d94e8efd8227cf68b88e9cbd46bf0db28a209087b8f4a8b22259dc79
+    image: defradigital/epr-re-ex-entra-stub:0.219.0@sha256:dbe61bde4440b566eed140de2b54d9f927df0265f4ed1815359be8a28d84d890
     networks:
       - cdp-tenant
     ports:
@@ -187,10 +194,8 @@ services:
     environment:
       STUB_INTERNAL_URL: http://entra-stub:3010
     healthcheck:
-      test: ['CMD', 'curl', 'http://localhost:3010/health']
-      interval: 3s
-      start_period: 2s
-      retries: 3
+      <<: *stub-health-timing
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3010/health']
 
   # Mocks the external waste-organisations lookup API that epr-frontend
   # calls, via the stub mapping at compose/wire-mock/mappings, copied from
