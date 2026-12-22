@@ -12,7 +12,7 @@ import { generateSpreadsheetData } from '~/test/support/spreadsheet/summarylogs-
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { createPrnDetails } from '~/test/support/fixtures.js'
 import { PrnHelper } from '~/test/support/prn.helper.js'
-import { isRelevantYearOpen } from '~/test/support/date.js'
+import { isPrnIssuingWindowOpen } from '~/test/support/date.js'
 import { checkWasteBalanceForWindow } from '~/test/support/waste-balance-mode.js'
 import { isDecemberWasteWindowOpenFor } from '~/test/support/december-waste-window.js'
 import { checkOnUploadPage } from '~/test/support/summary-log-checks.js'
@@ -66,7 +66,7 @@ test.describe('Accredited exporter waste balance across years @multiYearWasteBal
   }) => {
     test.setTimeout(JOURNEY_TIMEOUT_MS)
     expect(
-      YEARS.some((year) => isRelevantYearOpen(year)),
+      YEARS.some((year) => isPrnIssuingWindowOpen(year)),
       `PERNs can no longer be raised for ${EARLIER} or ${LATER}: move FIRST_YEAR on, to a year with summary log templates for it and the next`
     ).toBe(true)
 
@@ -164,7 +164,7 @@ test.describe('Accredited exporter waste balance across years @multiYearWasteBal
     await expectWasteBalances(balances)
 
     for (const { year, pern } of EXPORTS.toReversed()) {
-      if (isRelevantYearOpen(year)) {
+      if (isPrnIssuingWindowOpen(year)) {
         await createPern({
           year,
           accNumber: accNumbers[year],

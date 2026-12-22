@@ -103,7 +103,7 @@ test.describe('Accepting a PRN into an obligation year (RPD) @decWaste @prnOblig
   // Skips a December PRN's test when the window is shut on this environment.
   async function issuePrnOrSkip(isDecemberWaste) {
     test.skip(
-      isDecemberWaste && !ctx.windowOpen,
+      isDecemberWaste && !ctx.decemberWasteDeclarationWindowOpen,
       'December Waste window is shut on this environment; needs a December PRN'
     )
     const issuedFrom = feedWindowStart()

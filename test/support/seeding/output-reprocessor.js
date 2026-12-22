@@ -3,11 +3,11 @@ import {
   linkDefraIdUser
 } from '../defra-id-linking.js'
 import { defraIdStub } from '../defra-id-stub.js'
+import { isDecemberWasteWindowOpenFor } from '../december-waste-window.js'
 import { generateNumbers } from '../reg-acc-number.js'
 import { generateSummaryLogContent } from '../spreadsheet/summarylogs-content-generator.js'
 import {
   createLinkedOrganisation,
-  getDecemberPrnEligibility,
   updateMigratedOrganisation
 } from './organisation.js'
 import {
@@ -19,7 +19,7 @@ import { waitForWasteBalance } from './waiters.js'
 /**
  * Seeds an approved, accredited output reprocessor with a 100 tonne waste
  * balance - an output reprocessor can raise a December PRN against any of it -
- * and reads from the backend whether the December Waste window is open for it.
+ * and works out whether the December Waste window is open for it.
  *
  * @returns {Promise<{
  *   refNo: string,
@@ -29,7 +29,7 @@ import { waitForWasteBalance } from './waiters.js'
  *   accreditationId: string,
  *   email: string,
  *   authHeader: {Authorization?: string},
- *   windowOpen: boolean
+ *   decemberWasteDeclarationWindowOpen: boolean
  * }>}
  */
 export async function seedAccreditedOutputReprocessor() {
@@ -83,11 +83,7 @@ export async function seedAccreditedOutputReprocessor() {
   )
   await waitForWasteBalance(org.refNo, accreditationId, authHeader)
 
-  const { windowOpen } = await getDecemberPrnEligibility(
-    org.refNo,
-    registrationId,
-    accreditationId
-  )
+  const decemberWasteDeclarationWindowOpen = isDecemberWasteWindowOpenFor(year)
 
   return {
     refNo: org.refNo,
@@ -97,6 +93,6 @@ export async function seedAccreditedOutputReprocessor() {
     accreditationId,
     email: migrated.email,
     authHeader,
-    windowOpen
+    decemberWasteDeclarationWindowOpen
   }
 }

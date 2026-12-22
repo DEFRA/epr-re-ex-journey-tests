@@ -3,7 +3,11 @@ import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { accreditationEndFor, isRelevantYearOpen, tableDateOf } from './date.js'
+import {
+  accreditationEndFor,
+  isPrnIssuingWindowOpen,
+  tableDateOf
+} from './date.js'
 import { evaluateUnderClock } from './simulator/clock/under-clock.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -60,7 +64,7 @@ describe('whether a relevant year is open for PRNs', () => {
 
   for (const { now, year, open } of cases) {
     it(`should be ${open ? 'open' : 'closed'} for ${year} at ${now}`, () => {
-      assert.equal(isRelevantYearOpen(year, new Date(now)), open)
+      assert.equal(isPrnIssuingWindowOpen(year, new Date(now)), open)
     })
   }
 })
