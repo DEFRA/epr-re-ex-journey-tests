@@ -96,6 +96,14 @@ class PRNDashboardPage extends Page {
       .innerText()
   }
 
+  wasteBalancePanel() {
+    return this.page.getByTestId('december-balance-panel')
+  }
+
+  totalWasteBalance() {
+    return this.page.getByTestId('total-waste-balance')
+  }
+
   createAPrnButton() {
     return this.page.locator(
       '#main-content div.epr-heading-with-action > a[data-module="govuk-button"]'

@@ -408,7 +408,7 @@ Defra ID still has no mode variable - every spec but the ext-test-only operator 
 
 ### Telling the suite how the December window is set
 
-Some specs expect the December Waste controls only while the declaration window is open. The suite works that out from `DECEMBER_WASTE_WINDOW_START`, the same `MM-DDTHH:mm` value the backend takes, and never asks the backend. Unset, it takes `01-01T00:00`, the default `compose.yml` gives the stack, so the window is open. Give the suite the same value as the backend it runs against: export it before `docker compose up` and the test run locally, and set it in the suite's environment config for a CDP environment.
+Some specs expect the December Waste controls only while the declaration window is open. The suite works that out from `DECEMBER_WASTE_WINDOW_START`, the same `MM-DD` value the backend takes (the window opens at 00:00 UK time on that day), and never asks the backend. Unset, it takes `01-01`, the default `compose.yml` gives the stack, so the window is open. Give the suite the same value as the backend it runs against: export it before `docker compose up` and the test run locally, and set it in the suite's environment config for a CDP environment.
 
 ## Requirements of CDP Environment Tests
 

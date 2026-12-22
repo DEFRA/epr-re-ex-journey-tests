@@ -35,6 +35,21 @@ class WasteRecordsPage extends Page {
     return this.page.getByRole('link', { name: 'Manage reports', exact: true })
   }
 
+  // The card that names the registration's notes, scoped by its heading
+  // ("PRNs" or "PERNs").
+  notesCard(noteTypePlural) {
+    return this.page.locator('.govuk-summary-card', {
+      has: this.page.getByRole('heading', { name: noteTypePlural, exact: true })
+    })
+  }
+
+  viewYearNotesLink(year, noteTypePlural) {
+    return this.page.getByRole('link', {
+      name: `View your ${year} ${noteTypePlural}`,
+      exact: true
+    })
+  }
+
   closingSoonBanners() {
     return this.page.getByTestId('closing-soon-banner')
   }

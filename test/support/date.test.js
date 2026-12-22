@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { describe, it } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { accreditationEndFor, isRelevantYearOpen } from './date.js'
+import { accreditationEndFor, isRelevantYearOpen, tableDateOf } from './date.js'
 import { evaluateUnderClock } from './simulator/clock/under-clock.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -77,4 +77,18 @@ describe('the end of an accreditation', () => {
       assert.equal(accreditationEndFor(validFrom), validTo)
     })
   }
+})
+
+describe('tableDateOf', () => {
+  it('shortens the month to three letters, as the PRN tables show it', () => {
+    assert.equal(tableDateOf('21 December 2026'), '21 Dec 2026')
+  })
+
+  it('shows September as Sep', () => {
+    assert.equal(tableDateOf('3 September 2026'), '3 Sep 2026')
+  })
+
+  it('leaves a date not yet set empty', () => {
+    assert.equal(tableDateOf(''), '')
+  })
 })

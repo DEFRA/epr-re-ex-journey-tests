@@ -2,12 +2,48 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import {
+  decemberWasteWindowStart,
   isDecemberWasteWindowOpen,
   isDecemberWasteWindowOpenFor
 } from './december-waste-window.js'
 
+describe('decemberWasteWindowStart', () => {
+  it('is the configured start', () => {
+    assert.equal(decemberWasteWindowStart('12-23'), '12-23')
+  })
+
+  it('takes the stack default when no start is configured', () => {
+    assert.equal(decemberWasteWindowStart(''), '01-01')
+  })
+
+  it('takes the day from the old MM-DDTHH:mm form', () => {
+    assert.equal(decemberWasteWindowStart('12-23T00:00'), '12-23')
+  })
+})
+
 describe('isDecemberWasteWindowOpen', () => {
   it('is open from the configured start', () => {
+    assert.equal(
+      isDecemberWasteWindowOpen(new Date('2026-11-03T00:00:00Z'), '11-03'),
+      true
+    )
+  })
+
+  it('is closed before the configured start', () => {
+    assert.equal(
+      isDecemberWasteWindowOpen(new Date('2026-11-02T23:59:00Z'), '11-03'),
+      false
+    )
+  })
+
+  it('is open all day on the configured start', () => {
+    assert.equal(
+      isDecemberWasteWindowOpen(new Date('2026-11-03T23:59:00Z'), '11-03'),
+      true
+    )
+  })
+
+  it('is open on the start day given in the old MM-DDTHH:mm form', () => {
     assert.equal(
       isDecemberWasteWindowOpen(
         new Date('2026-11-03T00:00:00Z'),
@@ -17,22 +53,9 @@ describe('isDecemberWasteWindowOpen', () => {
     )
   })
 
-  it('is closed before the configured start', () => {
-    assert.equal(
-      isDecemberWasteWindowOpen(
-        new Date('2026-11-02T23:59:00Z'),
-        '11-03T00:00'
-      ),
-      false
-    )
-  })
-
   it('reads the start in UK time', () => {
     assert.equal(
-      isDecemberWasteWindowOpen(
-        new Date('2026-07-01T23:30:00Z'),
-        '07-02T00:00'
-      ),
+      isDecemberWasteWindowOpen(new Date('2026-07-01T23:30:00Z'), '07-02'),
       true
     )
   })
@@ -51,7 +74,7 @@ describe('isDecemberWasteWindowOpenFor', () => {
       isDecemberWasteWindowOpenFor(
         2026,
         new Date('2026-11-30T23:59:00Z'),
-        '12-01T00:00'
+        '12-01'
       ),
       false
     )
@@ -62,7 +85,7 @@ describe('isDecemberWasteWindowOpenFor', () => {
       isDecemberWasteWindowOpenFor(
         2026,
         new Date('2026-12-01T00:00:00Z'),
-        '12-01T00:00'
+        '12-01'
       ),
       true
     )
@@ -73,7 +96,7 @@ describe('isDecemberWasteWindowOpenFor', () => {
       isDecemberWasteWindowOpenFor(
         2026,
         new Date('2027-01-31T23:59:00Z'),
-        '12-01T00:00'
+        '12-01'
       ),
       true
     )
@@ -84,7 +107,7 @@ describe('isDecemberWasteWindowOpenFor', () => {
       isDecemberWasteWindowOpenFor(
         2026,
         new Date('2027-02-01T00:00:00Z'),
-        '12-01T00:00'
+        '12-01'
       ),
       false
     )
@@ -95,7 +118,7 @@ describe('isDecemberWasteWindowOpenFor', () => {
       isDecemberWasteWindowOpenFor(
         2027,
         new Date('2027-01-15T00:00:00Z'),
-        '12-01T00:00'
+        '12-01'
       ),
       false
     )
