@@ -156,8 +156,8 @@ runs:
         ref: ${{ steps.admin-frontend-branch.outputs.ref }}
         path: epr-re-ex-admin-frontend
 
-    # windowStart is MM-DDTHH:mm with no year, so it recurs annually against
-    # the accreditation's own relevant year. Callers that want the window
+    # windowStart is MM-DD with no year, opening at 00:00 UK time, so it
+    # recurs annually against the accreditation's own relevant year. Callers that want the window
     # closed (december-scope: exclude) don't need to compute a value
     # themselves: when no explicit december-window-start is given, this
     # derives one - tomorrow's MM-DD is strictly later than today on all 365
@@ -171,7 +171,7 @@ runs:
       if: inputs.december-window-start == '' && inputs.december-scope == 'exclude'
       id: december-window
       shell: bash
-      run: echo "start=$(TZ=Europe/London date -d tomorrow +%m-%d)T00:00" >> "$GITHUB_OUTPUT"
+      run: echo "start=$(TZ=Europe/London date -d tomorrow +%m-%d)" >> "$GITHUB_OUTPUT"
 
     # Read from this repository's checkout, so a matching branch's dates apply.
     - name: Resolve the simulated date

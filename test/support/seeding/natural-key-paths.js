@@ -180,6 +180,17 @@ export async function summaryLogUploadWindowPath(refNo, registrationId, year) {
 }
 
 /**
+ * The PRNs of the registration's accreditation for the year.
+ *
+ * @param {string} refNo
+ * @param {string} registrationId
+ * @param {number} year
+ */
+export async function prnsPath(refNo, registrationId, year) {
+  return `${await registrationPath(refNo, registrationId)}/accreditations/${year}/packaging-recycling-notes`
+}
+
+/**
  * The PRN issuing window for the year, beside the accreditation's PRNs
  * (ADR 0064).
  *
@@ -188,7 +199,23 @@ export async function summaryLogUploadWindowPath(refNo, registrationId, year) {
  * @param {number} year
  */
 export async function prnIssuingWindowPath(refNo, registrationId, year) {
-  return `${await registrationPath(refNo, registrationId)}/accreditations/${year}/packaging-recycling-notes/issuing-window`
+  return `${await prnsPath(refNo, registrationId, year)}/issuing-window`
+}
+
+/**
+ * The December waste declaration window for the year, beside the
+ * accreditation's PRNs (ADR 0064).
+ *
+ * @param {string} refNo
+ * @param {string} registrationId
+ * @param {number} year
+ */
+export async function decemberWasteDeclarationWindowPath(
+  refNo,
+  registrationId,
+  year
+) {
+  return `${await prnsPath(refNo, registrationId, year)}/december-waste-declaration-window`
 }
 
 /**
