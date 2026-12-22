@@ -4,13 +4,16 @@
  */
 const STACK_DEFAULT_WINDOW_START = '01-01'
 
+const MONTH_DAY_LENGTH = 'MM-DD'.length
+
 /**
  * The December Waste declaration window's start, as MM-DD, that the stack
  * under test was given.
  *
  * The suite reads the same DECEMBER_WASTE_WINDOW_START as the stack, rather
  * than asking the backend, so a backend that gets the window wrong fails the
- * journey.
+ * journey. Only the day is read, as the backend does, so the older
+ * MM-DDTHH:mm form other repos' CI may still pass reads the same.
  *
  * @param {string} [windowStart] - MM-DD
  * @returns {string}
@@ -18,7 +21,7 @@ const STACK_DEFAULT_WINDOW_START = '01-01'
 export function decemberWasteWindowStart(
   windowStart = process.env.DECEMBER_WASTE_WINDOW_START
 ) {
-  return windowStart || STACK_DEFAULT_WINDOW_START
+  return (windowStart || STACK_DEFAULT_WINDOW_START).slice(0, MONTH_DAY_LENGTH)
 }
 
 /**
