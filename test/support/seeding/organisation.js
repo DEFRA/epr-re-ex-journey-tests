@@ -14,7 +14,6 @@ import {
   generateRegNumber,
   isExporterNumber
 } from '../reg-acc-number.js'
-import { accreditationPath } from './natural-key-paths.js'
 import {
   assertSuccessResponse,
   assertSuccessResponseWithoutBody
@@ -1222,20 +1221,4 @@ export async function getOrganisation(refNo) {
     authClient.authHeader()
   )
   return await assertSuccessResponse(orgResponse, `/v1/organisations/${refNo}`)
-}
-
-// Whether the backend's December Waste declaration window is open for an
-// accreditation.
-export async function isDecemberWasteDeclarationWindowOpen(
-  refNo,
-  registrationId,
-  accreditationId
-) {
-  const baseAPI = new BaseAPI()
-  const authClient = new AuthClient()
-  await authClient.authenticate()
-  const path = `${await accreditationPath(refNo, registrationId, accreditationId)}/packaging-recycling-notes/december-waste-declaration-window`
-  const windowResponse = await baseAPI.get(path, authClient.authHeader())
-  const { data } = await assertSuccessResponse(windowResponse, path)
-  return data.attributes.status === 'open'
 }
