@@ -1224,8 +1224,9 @@ export async function getOrganisation(refNo) {
   return await assertSuccessResponse(orgResponse, `/v1/organisations/${refNo}`)
 }
 
-// Whether the December Waste declaration window is open for an accreditation.
-export async function getDecemberPrnEligibility(
+// Whether the backend's December Waste declaration window is open for an
+// accreditation.
+export async function isDecemberWasteDeclarationWindowOpen(
   refNo,
   registrationId,
   accreditationId
@@ -1233,7 +1234,8 @@ export async function getDecemberPrnEligibility(
   const baseAPI = new BaseAPI()
   const authClient = new AuthClient()
   await authClient.authenticate()
-  const path = `${await accreditationPath(refNo, registrationId, accreditationId)}/packaging-recycling-notes/december-prn-eligibility`
-  const eligibilityResponse = await baseAPI.get(path, authClient.authHeader())
-  return await assertSuccessResponse(eligibilityResponse, path)
+  const path = `${await accreditationPath(refNo, registrationId, accreditationId)}/packaging-recycling-notes/december-waste-declaration-window`
+  const windowResponse = await baseAPI.get(path, authClient.authHeader())
+  const { data } = await assertSuccessResponse(windowResponse, path)
+  return data.attributes.status === 'open'
 }

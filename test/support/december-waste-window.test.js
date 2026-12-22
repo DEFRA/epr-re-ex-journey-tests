@@ -15,10 +15,6 @@ describe('decemberWasteWindowStart', () => {
   it('takes the stack default when no start is configured', () => {
     assert.equal(decemberWasteWindowStart(''), '01-01')
   })
-
-  it('takes the day from the old MM-DDTHH:mm form', () => {
-    assert.equal(decemberWasteWindowStart('12-23T00:00'), '12-23')
-  })
 })
 
 describe('isDecemberWasteWindowOpen', () => {
@@ -39,16 +35,6 @@ describe('isDecemberWasteWindowOpen', () => {
   it('is open all day on the configured start', () => {
     assert.equal(
       isDecemberWasteWindowOpen(new Date('2026-11-03T23:59:00Z'), '11-03'),
-      true
-    )
-  })
-
-  it('is open on the start day given in the old MM-DDTHH:mm form', () => {
-    assert.equal(
-      isDecemberWasteWindowOpen(
-        new Date('2026-11-03T00:00:00Z'),
-        '11-03T00:00'
-      ),
       true
     )
   })

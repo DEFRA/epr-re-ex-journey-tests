@@ -7,7 +7,7 @@ import { generateNumbers } from '../reg-acc-number.js'
 import { generateSummaryLogContent } from '../spreadsheet/summarylogs-content-generator.js'
 import {
   createLinkedOrganisation,
-  getDecemberPrnEligibility,
+  isDecemberWasteDeclarationWindowOpen,
   updateMigratedOrganisation
 } from './organisation.js'
 import {
@@ -83,7 +83,7 @@ export async function seedAccreditedOutputReprocessor() {
   )
   await waitForWasteBalance(org.refNo, accreditationId, authHeader)
 
-  const { windowOpen } = await getDecemberPrnEligibility(
+  const windowOpen = await isDecemberWasteDeclarationWindowOpen(
     org.refNo,
     registrationId,
     accreditationId
