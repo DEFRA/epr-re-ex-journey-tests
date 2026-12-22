@@ -56,9 +56,9 @@ describe('the current year', () => {
 describe('whether a relevant year is open for PRNs', () => {
   const cases = [
     { now: '2026-06-15T12:00:00Z', year: 2026, open: true },
-    { now: '2027-01-31T23:59:59.999Z', year: 2026, open: true },
-    { now: '2027-02-01T00:00:00Z', year: 2026, open: false },
-    { now: '2027-02-01T00:00:00Z', year: 2027, open: true },
+    { now: '2027-01-31T23:29:59.999Z', year: 2026, open: true },
+    { now: '2027-01-31T23:30:00Z', year: 2026, open: false },
+    { now: '2027-01-31T23:30:00Z', year: 2027, open: true },
     { now: '2026-11-20T09:00:00Z', year: 2027, open: true }
   ]
 

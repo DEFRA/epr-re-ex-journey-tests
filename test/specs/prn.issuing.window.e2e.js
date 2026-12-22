@@ -20,6 +20,11 @@ import { onSimulatedDate } from '../support/simulator/clock/on-simulated-date.js
 
 const WINDOW_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed' })
 const DEADLINE_PASSED = 'deadlinePassed'
+/** Both 2026 PRN windows end as RPD last fetches the year's PRNs. */
+const PRN_ISSUING_PERIOD_2026 = Object.freeze({
+  to: '2027-01-31',
+  closesAt: '2027-01-31T23:30:00.000Z'
+})
 const ISSUING_WINDOW_CLOSED = 'The 2026 PRN issuing window has closed'
 
 /**
@@ -73,7 +78,7 @@ async function prnIssuingWindowOf({ refNo, registrationId, user, email }) {
   )
   expect(response.statusCode, `GET ${path}`).toBe(200)
   const { data } =
-    /** @type {{ data: { type: string, attributes: { status: string, reason?: string, period: { to: string } } } }} */ (
+    /** @type {{ data: { type: string, attributes: { status: string, reason?: string, period: { to: string, closesAt: string } } } }} */ (
       await response.body.json()
     )
   expect(data.type).toBe('prnIssuingWindows')
@@ -102,7 +107,7 @@ async function decemberWasteDeclarationWindowOf({
   )
   expect(response.statusCode, `GET ${path}`).toBe(200)
   const { data } =
-    /** @type {{ data: { type: string, attributes: { status: string, reason?: string, period: { from: string, to: string } } } }} */ (
+    /** @type {{ data: { type: string, attributes: { status: string, reason?: string, period: { from: string, to: string, closesAt: string } } } }} */ (
       await response.body.json()
     )
   expect(data.type).toBe('decemberWasteDeclarationWindows')
@@ -115,7 +120,7 @@ async function decemberWasteDeclarationWindowOf({
  */
 const decemberWasteDeclarationPeriod2026 = () => ({
   from: `2026-${decemberWasteWindowStart()}`,
-  to: '2027-01-31'
+  ...PRN_ISSUING_PERIOD_2026
 })
 
 /**
@@ -140,13 +145,13 @@ test.describe('PRN issuing window @simulatedClock @activityWindow', () => {
       const operator = await accreditedReprocessorSignedIn(page)
       expect(await prnIssuingWindowOf(operator)).toStrictEqual({
         status: WINDOW_STATUS.OPEN,
-        period: { to: '2027-01-31' }
+        period: PRN_ISSUING_PERIOD_2026
       })
 
       const wasteRecordsPage = await open2026Registration(page)
       await expect(wasteRecordsPage.closingSoonBanners()).toHaveCount(1)
       await expect(wasteRecordsPage.closingSoonBanners()).toContainText(
-        'The 2026 PRN issuing window is closing soon. You’ll no longer be able to create and manage PRNs for 2026 after 31 January 2027.'
+        'The 2026 PRN issuing window is closing soon. You’ll no longer be able to create and manage PRNs for 2026 from 11:30pm on 31 January 2027.'
       )
     })
 
@@ -176,7 +181,7 @@ test.describe('PRN issuing window @simulatedClock @activityWindow', () => {
       expect(await prnIssuingWindowOf(operator)).toStrictEqual({
         status: WINDOW_STATUS.CLOSED,
         reason: DEADLINE_PASSED,
-        period: { to: '2027-01-31' }
+        period: PRN_ISSUING_PERIOD_2026
       })
 
       const wasteRecordsPage = await open2026Registration(page)
