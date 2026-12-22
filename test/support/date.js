@@ -48,16 +48,16 @@ export const tableDateOf = (longDate) =>
   )
 
 /**
- * Whether PRNs and PERNs can still be raised for an accreditation of
- * `relevantYear`. As the backend does, in UTC, the year stays open until the
- * end of 31 January after it.
+ * Whether the PRN issuing window is open for an accreditation of
+ * `relevantYear`: as the backend serves it, in UTC, until the end of
+ * 31 January after it.
  *
- * A copy of the backend's rule, to be removed for the backend's own answer
- * once PAE-2016 (the end of accreditations on 31 January) is done.
+ * The suite works this out from the date rather than asking the backend, so a
+ * backend that gets the window wrong fails the journey.
  *
  * @param {number} relevantYear
  * @param {Date} [now]
  * @returns {boolean}
  */
-export const isRelevantYearOpen = (relevantYear, now = new Date()) =>
+export const isPrnIssuingWindowOpen = (relevantYear, now = new Date()) =>
   now.getTime() <= Date.UTC(relevantYear + 1, 0, 31, 23, 59, 59, 999)

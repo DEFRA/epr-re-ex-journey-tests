@@ -25,7 +25,7 @@ import { SEEDED_ORS_ID } from '../../support/overseas-site.js'
 import { checkWasteBalanceForWindow } from '../../support/waste-balance-mode.js'
 import { isDecemberWasteWindowOpenFor } from '../../support/december-waste-window.js'
 import { checkOnUploadPage } from '../../support/summary-log-checks.js'
-import { isRelevantYearOpen } from '../../support/date.js'
+import { isPrnIssuingWindowOpen } from '../../support/date.js'
 
 // The 2027 accreditation is held outside re-ex, and is open early in this
 // stack. The PERN raised against it is found in each report by its own
@@ -44,7 +44,7 @@ test.describe('PRN reports for an accreditation held outside re-ex @prnActivity 
 
   test.beforeAll(async ({ browser }) => {
     expect(
-      isRelevantYearOpen(YEAR),
+      isPrnIssuingWindowOpen(YEAR),
       `PERNs can no longer be raised for ${YEAR}: move YEAR on, to a year with summary log templates`
     ).toBe(true)
 

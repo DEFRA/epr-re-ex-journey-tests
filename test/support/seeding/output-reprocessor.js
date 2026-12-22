@@ -29,7 +29,7 @@ import { waitForWasteBalance } from './waiters.js'
  *   accreditationId: string,
  *   email: string,
  *   authHeader: {Authorization?: string},
- *   windowOpen: boolean
+ *   decemberWasteDeclarationWindowOpen: boolean
  * }>}
  */
 export async function seedAccreditedOutputReprocessor() {
@@ -83,11 +83,12 @@ export async function seedAccreditedOutputReprocessor() {
   )
   await waitForWasteBalance(org.refNo, accreditationId, authHeader)
 
-  const windowOpen = await isDecemberWasteDeclarationWindowOpen(
-    org.refNo,
-    registrationId,
-    accreditationId
-  )
+  const decemberWasteDeclarationWindowOpen =
+    await isDecemberWasteDeclarationWindowOpen(
+      org.refNo,
+      registrationId,
+      accreditationId
+    )
 
   return {
     refNo: org.refNo,
@@ -97,6 +98,6 @@ export async function seedAccreditedOutputReprocessor() {
     accreditationId,
     email: migrated.email,
     authHeader,
-    windowOpen
+    decemberWasteDeclarationWindowOpen
   }
 }

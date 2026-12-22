@@ -10,7 +10,7 @@ import {
 import { generateSpreadsheetData } from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { generateRegNumber } from '~/test/support/reg-acc-number.js'
-import { isRelevantYearOpen } from '~/test/support/date.js'
+import { isPrnIssuingWindowOpen } from '~/test/support/date.js'
 import { checkOnUploadPage } from '~/test/support/summary-log-checks.js'
 import { openAccreditationFor } from '~/test/support/accreditation-navigation.js'
 import { formatTonnage } from '~/test/support/tonnage.js'
@@ -29,7 +29,7 @@ test.describe('Accredited exporter overseas sites from 2027 @accreditationOverse
   }) => {
     test.setTimeout(JOURNEY_TIMEOUT_MS)
     expect(
-      isRelevantYearOpen(YEAR),
+      isPrnIssuingWindowOpen(YEAR),
       `Summary logs can no longer be submitted for ${YEAR}: move YEAR on, to a year whose accreditations are held outside re-ex`
     ).toBe(true)
 

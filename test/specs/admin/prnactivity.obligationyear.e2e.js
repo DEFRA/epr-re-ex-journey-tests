@@ -25,7 +25,7 @@ test.describe('PRN activity obligation year @decWaste @prnActivityObligationYear
     page
   }) => {
     test.skip(
-      !seeded.windowOpen,
+      !seeded.decemberWasteDeclarationWindowOpen,
       'December Waste window is shut on this environment; needs a December PRN'
     )
 
