@@ -6,6 +6,7 @@ import { OrganisationOverviewPage } from 'page-objects/admin/organisation.overvi
 import { RegistrationOverviewPage } from 'page-objects/admin/registration.overview.page'
 import { RegistrationYearPage } from 'page-objects/admin/registration.year.page'
 import { ReportViewPage } from 'page-objects/admin/report.view.page'
+import { ReportResubmissionReasonsPage } from 'page-objects/admin/report.resubmission.reasons.page'
 import { UnsubmitConfirmationPage } from 'page-objects/admin/unsubmit.confirmation.page'
 import {
   RESTATED_PERIOD,
@@ -43,6 +44,7 @@ test.describe('Registration overview - multiple submissions per period', () => {
     const registrationYearPage = new RegistrationYearPage(page)
     const reportViewPage = new ReportViewPage(page)
     const unsubmitConfirmationPage = new UnsubmitConfirmationPage(page)
+    const reasonsPage = new ReportResubmissionReasonsPage(page)
 
     // A registered-only reprocessor whose Q1 2026 is closed by a submitted
     // report and then restated, so the backend flags it requiring resubmission.
@@ -109,18 +111,24 @@ test.describe('Registration overview - multiple submissions per period', () => {
     expect(quarterOneRows.map((row) => row.submission)).toEqual(['1', '2'])
     for (const row of quarterOneRows) {
       expect(row.status).toEqual('Submitted')
+      expect(row.submitted).toMatch(
+        /^\d{1,2} \w+ \d{4} at \d{1,2}:\d{2}(am|pm)$/
+      )
     }
 
-    // Submission 1 is now superseded by the later submitted submission 2, so
-    // its row offers View only: Unsubmit is hidden on a superseded submission
-    // (PAE-1657, admin-frontend #472). Submission 2, the current submission,
-    // still offers Unsubmit.
+    // Submission 1 is now superseded by the later submitted submission 2:
+    // Unsubmit is hidden on a superseded submission (PAE-1657, admin-frontend
+    // #472), and it links to why it required resubmission (PAE-2404).
+    // Submission 2, the current submission, still offers Unsubmit.
     const supersededRow = findOrThrow(
       quarterOneRows,
       (row) => row.submission === '1',
       'Quarter 1 superseded submission 1 row'
     )
-    expect(supersededRow.links.map((link) => link.text)).toEqual(['View'])
+    expect(supersededRow.links.map((link) => link.text)).toEqual([
+      'View',
+      'Why did this report require resubmission'
+    ])
 
     const currentRow = findOrThrow(
       quarterOneRows,
@@ -151,6 +159,18 @@ test.describe('Registration overview - multiple submissions per period', () => {
     await registrationYearPage.clickOnViewReportLink(secondSubmissionRowNumber)
     expect(await reportViewPage.getHeaderText()).toEqual(
       'Report – 2026 quarterly period 1 submission 2'
+    )
+    await page.goBack()
+
+    // The superseded submission's reasons are told in the past tense.
+    await registrationYearPage.clickOnEarlierReasonsLink(
+      firstSubmissionRowNumber
+    )
+    expect(await reasonsPage.getHeaderText()).toEqual(
+      `Why report for Quarter 1 ${RESTATED_PERIOD.year} submission 1 required resubmission`
+    )
+    expect(await reasonsPage.getMainText()).toContain(
+      `Report has since been resubmitted on ${currentRow.submitted}`
     )
     await page.goBack()
 

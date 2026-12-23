@@ -75,7 +75,7 @@ test.describe('Report resubmission reasons', () => {
 
     const { filename, rows } = await reasonsPage.downloadCsv()
     expect(filename).toEqual(
-      `resubmission-reasons-${RESTATED_PERIOD.year}-quarterly-1.csv`
+      `resubmission-reasons-${RESTATED_PERIOD.year}-quarterly-1-submission-1.csv`
     )
     expect(rows[0]).toEqual([
       'Section',
