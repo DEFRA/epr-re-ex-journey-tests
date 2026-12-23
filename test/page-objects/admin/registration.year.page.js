@@ -20,7 +20,7 @@ class RegistrationYearPage extends AdminPage {
 
     for (let i = 0; i < count; i++) {
       const row = rows.nth(i)
-      const linkLocators = row.locator('td:nth-child(5) a')
+      const linkLocators = row.locator('td:nth-child(6) a')
       const linkCount = await linkLocators.count()
       const links = []
       for (let j = 0; j < linkCount; j++) {
@@ -32,8 +32,9 @@ class RegistrationYearPage extends AdminPage {
         period: await row.locator('td:nth-child(1)').innerText(),
         submission: await row.locator('td:nth-child(2)').innerText(),
         due: await row.locator('td:nth-child(3)').innerText(),
-        status: await row.locator('td:nth-child(4)').innerText(),
-        actions: await row.locator('td:nth-child(5)').innerText(),
+        submitted: await row.locator('td:nth-child(4)').innerText(),
+        status: await row.locator('td:nth-child(5)').innerText(),
+        actions: await row.locator('td:nth-child(6)').innerText(),
         links
       })
     }
@@ -90,7 +91,7 @@ class RegistrationYearPage extends AdminPage {
   async clickOnViewReportLink(row) {
     await this.page
       .locator(
-        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(5) > a:nth-child(1)`
+        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(6) > a:nth-child(1)`
       )
       .click()
   }
@@ -98,16 +99,25 @@ class RegistrationYearPage extends AdminPage {
   async clickOnViewReasonsLink(row) {
     await this.page
       .locator(
-        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(5)`
+        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(6)`
       )
       .getByRole('link', { name: 'View reasons' })
+      .click()
+  }
+
+  async clickOnEarlierReasonsLink(row) {
+    await this.page
+      .locator(
+        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(6)`
+      )
+      .getByRole('link', { name: 'Why did this report require resubmission' })
       .click()
   }
 
   async clickOnUnsubmitReportLink(row) {
     await this.page
       .locator(
-        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(5) > a:nth-child(3)`
+        `#reports > table > tbody > tr:nth-child(${row}) > td:nth-child(6) > a:nth-child(3)`
       )
       .click()
   }
