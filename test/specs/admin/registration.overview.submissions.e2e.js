@@ -111,7 +111,9 @@ test.describe('Registration overview - multiple submissions per period', () => {
     expect(quarterOneRows.map((row) => row.submission)).toEqual(['1', '2'])
     for (const row of quarterOneRows) {
       expect(row.status).toEqual('Submitted')
-      expect(row.submitted).not.toEqual('')
+      expect(row.submitted).toMatch(
+        /^\d{1,2} \w+ \d{4} at \d{1,2}:\d{2}(am|pm)$/
+      )
     }
 
     // Submission 1 is now superseded by the later submitted submission 2:
@@ -168,7 +170,7 @@ test.describe('Registration overview - multiple submissions per period', () => {
       `Why report for Quarter 1 ${RESTATED_PERIOD.year} submission 1 required resubmission`
     )
     expect(await reasonsPage.getMainText()).toContain(
-      'Report has since been resubmitted on'
+      `Report has since been resubmitted on ${currentRow.submitted}`
     )
     await page.goBack()
 
