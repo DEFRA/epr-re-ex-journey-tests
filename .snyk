@@ -3,27 +3,13 @@ version: v1.25.0
 ignore:
   'SNYK-JS-INFLIGHT-6095116':
     - '*':
-        reason: 'Transitively pulled in by ExcelJS, via archiver > archiver-utils > glob and via unzipper > fstream > rimraf > glob, and by eslint > file-entry-cache > flat-cache > rimraf > glob. Test-only tooling that runs briefly and exits on controlled, local/test inputs; memory-leak impact is not exploitable in this context and there is no upstream fix.'
+        reason: 'Transitively pulled in by ExcelJS, via archiver > archiver-utils > glob, and by eslint > file-entry-cache > flat-cache > rimraf > glob. Test-only tooling that runs briefly and exits on controlled, local/test inputs; memory-leak impact is not exploitable in this context and there is no upstream fix.'
         expires: '2028-01-01T00:00:00.000Z'
-  # Zip Slip in unzipper. Triggers only when extracting archive entries to disk.
-  # unzipper reaches us via exceljs, used by the test data/spreadsheet
-  # generators, which read xlsx zips in memory (unzipper.Open.buffer) and never
-  # extract entries to the filesystem. The advisory has no upstream patch: it was
-  # verified in this run that even the latest unzipper (0.12.5) is still flagged,
-  # and overriding to it also breaks exceljs (which pins 0.10.x).
-  'SNYK-JS-UNZIPPER-18365659':
-    - '*':
-        reason: >-
-          Disk-extraction-only Zip Slip sink in unzipper, reached only through
-          exceljs in the test data generators, which parse xlsx in memory and
-          never extract to disk. No upstream patch (latest unzipper 0.12.5 is
-          still flagged and is incompatible with exceljs). Test-only tooling.
-        expires: 2027-03-21T00:00:00.000Z
   'SNYK-JS-MINIMATCH-22111072':
     - 'exceljs > *':
         reason: >-
           Pattern amplification in minimatch 3.x under glob 7, reached only
-          through exceljs (archiver-utils and unzipper > fstream > rimraf).
+          through exceljs (archiver-utils).
           The fix is minimatch 11, which glob 7 cannot use, and exceljs has no
           release off glob 7. The globs are never fed attacker-controlled
           patterns. Test-only spreadsheet generators, not a production path.
