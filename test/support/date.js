@@ -49,8 +49,8 @@ export const tableDateOf = (longDate) =>
 
 /**
  * Whether the PRN issuing window is open for an accreditation of
- * `relevantYear`: as the backend serves it, in UTC, until the end of
- * 31 January after it.
+ * `relevantYear`: as the backend serves it, in UTC, until 23:30 on
+ * 31 January after it, when RPD last fetches its PRNs.
  *
  * The suite works this out from the date rather than asking the backend, so a
  * backend that gets the window wrong fails the journey.
@@ -60,4 +60,4 @@ export const tableDateOf = (longDate) =>
  * @returns {boolean}
  */
 export const isPrnIssuingWindowOpen = (relevantYear, now = new Date()) =>
-  now.getTime() <= Date.UTC(relevantYear + 1, 0, 31, 23, 59, 59, 999)
+  now.getTime() < Date.UTC(relevantYear + 1, 0, 31, 23, 30)
