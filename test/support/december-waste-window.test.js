@@ -77,22 +77,22 @@ describe('isDecemberWasteWindowOpenFor', () => {
     )
   })
 
-  it('stays open through 31 January of the next year', () => {
+  it('stays open until 23:30 on 31 January of the next year', () => {
     assert.equal(
       isDecemberWasteWindowOpenFor(
         2026,
-        new Date('2027-01-31T23:59:00Z'),
+        new Date('2027-01-31T23:29:59.999Z'),
         '12-01'
       ),
       true
     )
   })
 
-  it('is closed from 1 February of the next year', () => {
+  it('is closed from 23:30 on 31 January of the next year', () => {
     assert.equal(
       isDecemberWasteWindowOpenFor(
         2026,
-        new Date('2027-02-01T00:00:00Z'),
+        new Date('2027-01-31T23:30:00Z'),
         '12-01'
       ),
       false
