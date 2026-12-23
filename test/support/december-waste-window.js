@@ -1,3 +1,5 @@
+import { isPrnIssuingWindowOpen } from './date.js'
+
 /**
  * The window start compose.yml gives the stack when DECEMBER_WASTE_WINDOW_START
  * is unset, which leaves the window open all year.
@@ -44,8 +46,8 @@ export function isDecemberWasteWindowOpen(
 /**
  * Whether the December Waste declaration window is open for an accreditation
  * of `relevantYear`. As the backend does, the window runs from the configured
- * start in that year through 31 January of the next, so in January the
- * previous year's window is still open.
+ * start in that year until PRN issuing closes, at 23:30 on 31 January of the
+ * next, so in January the previous year's window is still open.
  *
  * @param {number} relevantYear
  * @param {Date} [now]
@@ -57,10 +59,9 @@ export function isDecemberWasteWindowOpenFor(
   now = new Date(),
   windowStart = process.env.DECEMBER_WASTE_WINDOW_START
 ) {
-  const day = ukDay(now)
   return (
-    day >= `${relevantYear}-${decemberWasteWindowStart(windowStart)}` &&
-    day < `${relevantYear + 1}-02-01`
+    ukDay(now) >= `${relevantYear}-${decemberWasteWindowStart(windowStart)}` &&
+    isPrnIssuingWindowOpen(relevantYear, now)
   )
 }
 
