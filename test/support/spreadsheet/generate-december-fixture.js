@@ -92,6 +92,36 @@ const NO_EXCLUSION_COLUMNS = {
   }
 }
 
+// An exporter's row credits its exported tonnage (T) unless the waste passed
+// through an interim site (AA), when it credits the interim site's tonnage
+// (AC) instead (epr-backend received-loads-for-export.js
+// classifyForWasteBalance). A December part-tonne pins both on the December
+// rows so their credit sums to whole tonnes plus the part-tonne.
+const EXPORTED_TONNAGE_COLUMN = 'T'
+const NO_INTERIM_SITE = { AA: 'No', AB: '', AC: '' }
+const WHOLE_TONNES_PER_DECEMBER_ROW = 2
+
+/**
+ * Credit the exporter's December rows with whole tonnes plus `partTonne` on
+ * the last row, so the December waste balance has exactly that part-tonne.
+ *
+ * @param {import('exceljs').Worksheet} sheet
+ * @param {number} partTonne
+ * @returns {void}
+ */
+function pinDecemberPartTonne(sheet, partTonne) {
+  for (let i = 0; i < DECEMBER_ROWS; i++) {
+    const row = FIRST_ROW + i
+    const isLast = i === DECEMBER_ROWS - 1
+    sheet.getCell(`${EXPORTED_TONNAGE_COLUMN}${row}`).value = isLast
+      ? WHOLE_TONNES_PER_DECEMBER_ROW + partTonne
+      : WHOLE_TONNES_PER_DECEMBER_ROW
+    for (const [column, value] of Object.entries(NO_INTERIM_SITE)) {
+      sheet.getCell(`${column}${row}`).value = value
+    }
+  }
+}
+
 const DECEMBER_ROWS = 4
 const NON_DECEMBER_ROWS = 4
 const FIRST_ROW = 4
@@ -104,12 +134,25 @@ const FIRST_ROW = 4
  * on the first DECEMBER_ROWS rows to a fixed December date of the
  * accreditation year, and on the rest to a fixed January date of it.
  *
- * @param {Parameters<typeof generateSpreadsheetData>[0] & { wasteProcessingType: 'exporter' | 'reprocessorInput' }} options - forwarded to generateSpreadsheetData
+ * With `decemberPartTonne` (exporter only), the December rows credit whole
+ * tonnes plus that part-tonne, so the December waste balance ends in it.
+ *
+ * @param {Parameters<typeof generateSpreadsheetData>[0] & { wasteProcessingType: 'exporter' | 'reprocessorInput', decemberPartTonne?: number }} options - forwarded to generateSpreadsheetData
  * @param {number} accreditationYear - the year whose December the fixture's
  *   December-dated rows must fall in (the accreditation's validFrom year)
  * @returns {Promise<string>} the generated file path
  */
-export async function generateDecemberFixture(options, accreditationYear) {
+export async function generateDecemberFixture(
+  { decemberPartTonne, ...options },
+  accreditationYear
+) {
+  if (
+    decemberPartTonne !== undefined &&
+    options.wasteProcessingType !== 'exporter'
+  ) {
+    throw new Error('decemberPartTonne is only supported for an exporter')
+  }
+
   // Filled from that year's template, which an upload for it requires.
   const filename = await generateSpreadsheetData({
     year: accreditationYear,
@@ -143,6 +186,10 @@ export async function generateDecemberFixture(options, accreditationYear) {
     for (const [exclusionColumn, value] of Object.entries(noExclusionColumns)) {
       sheet.getCell(`${exclusionColumn}${FIRST_ROW + i}`).value = value
     }
+  }
+
+  if (decemberPartTonne !== undefined) {
+    pinDecemberPartTonne(sheet, decemberPartTonne)
   }
 
   if (options.wasteProcessingType === 'reprocessorInput') {

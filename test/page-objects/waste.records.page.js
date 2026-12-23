@@ -31,6 +31,10 @@ class WasteRecordsPage extends Page {
     })
   }
 
+  decemberPartTonneTransferLink() {
+    return this.page.getByTestId('december-part-tonne-transfer-link')
+  }
+
   manageReportsLink() {
     return this.page.getByRole('link', { name: 'Manage reports', exact: true })
   }

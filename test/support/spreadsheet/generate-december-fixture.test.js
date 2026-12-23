@@ -78,3 +78,62 @@ describe('the december fixture', () => {
     })
   }
 })
+
+describe('the december fixture with a december part-tonne', () => {
+  const DECEMBER_ROWS = [4, 5, 6, 7]
+
+  /** @type {import('exceljs').Worksheet | undefined} */
+  let worksheet
+
+  before(async () => {
+    const filename = await generateDecemberFixture(
+      {
+        wasteProcessingType: 'exporter',
+        materialSuffix: 'WO',
+        silentLogging: true,
+        decemberPartTonne: 0.25
+      },
+      ACCREDITATION_YEAR
+    )
+    const workbook = new ExcelJS.Workbook()
+    await workbook.xlsx.readFile(filename)
+    rmSync(filename)
+    worksheet = workbook.getWorksheet('Exported (sections 1, 2 and 3)')
+  })
+
+  it('should credit the december loads with whole tonnes plus the part-tonne', () => {
+    const exported = DECEMBER_ROWS.map((row) =>
+      Number(worksheet?.getCell(`T${row}`).value)
+    )
+
+    assert.deepEqual(exported, [2, 2, 2, 2.25])
+  })
+
+  it("should credit the exported tonnage, not an interim site's", () => {
+    const interim = DECEMBER_ROWS.map((row) =>
+      ['AA', 'AB', 'AC'].map(
+        (column) => worksheet?.getCell(`${column}${row}`).value
+      )
+    )
+
+    assert.deepEqual(
+      interim,
+      DECEMBER_ROWS.map(() => ['No', '', ''])
+    )
+  })
+
+  it('should refuse a part-tonne for a reprocessor', async () => {
+    await assert.rejects(
+      generateDecemberFixture(
+        {
+          wasteProcessingType: 'reprocessorInput',
+          materialSuffix: 'PA',
+          silentLogging: true,
+          decemberPartTonne: 0.25
+        },
+        ACCREDITATION_YEAR
+      ),
+      /decemberPartTonne is only supported for an exporter/
+    )
+  })
+})
