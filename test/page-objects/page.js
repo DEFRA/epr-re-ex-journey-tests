@@ -105,8 +105,8 @@ class Page {
     // (banner), its december leg runs only @decWaste specs, and
     // december-scope 'all' callers (FE/BE repo CI, local runs) get
     // compose.yml's always-open default (panel). Wait for whichever the
-    // page renders, then read the bare balance figure: the banner appends
-    // a " tonnes" unit, the panel total does not, so strip it either way.
+    // page renders, then read the bare balance figure: both append a
+    // " tonnes" unit, so strip it.
     await banner.or(total).first().waitFor()
 
     const text = (await banner.isVisible())
