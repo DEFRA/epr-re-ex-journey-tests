@@ -40,7 +40,7 @@ x-stub-health-timing: &stub-health-timing
 
 services:
   mongodb:
-    image: mongo:7.0.28@sha256:4510cf3d7050003e958745adb25d2deb3fb907430716162d9cc1a92eda2a6047
+    image: mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208
     networks:
       - cdp-tenant
     restart: always
@@ -67,7 +67,7 @@ services:
       - '4566:4566'
 
   floci-init:
-    image: amazon/aws-cli:2.37.12@sha256:ce44b800602264c12298bbf3399055a4cefdb9ed4a098abe564afe26e7071bce
+    image: amazon/aws-cli:2.44.6@sha256:e07188145126632ca45119edb68b75d58d1892d208eb5700b3ac669c1f0b5991
     entrypoint: /bin/sh
     command: /setup/init.sh
     networks:
