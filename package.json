@@ -72,7 +72,7 @@
     "allure-commandline": "2.46.2",
     "allure-playwright": "3.16.0",
     "browserstack-local": "1.5.17",
-    "browserstack-node-sdk": "1.81.8",
+    "browserstack-node-sdk": "1.81.10",
     "chai": "6.3.0",
     "chrome-launcher": "1.2.3",
     "decimal.js": "10.6.0",
@@ -80,7 +80,7 @@
     "exceljs": "4.4.0",
     "global-agent": "4.1.10",
     "jszip": "3.10.2",
-    "lighthouse": "13.8.0",
+    "lighthouse": "13.9.0",
     "pino": "10.4.0",
     "undici": "8.14.1"
   },
