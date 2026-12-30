@@ -126,6 +126,12 @@ jobs:
             december-scope: exclude
             simulated-date: 2026-activities-closed
             suffix: -2026-activities-closed
+          # Starts before the 2026 correction deadline; its one spec moves the
+          # clock past it, so no other spec may share this leg.
+          - name: 2026-correction-deadline
+            december-scope: exclude
+            simulated-date: 2026-correction-deadline
+            suffix: -2026-correction-deadline
     steps:
       - name: Checkout journey-tests repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

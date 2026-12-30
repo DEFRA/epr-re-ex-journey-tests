@@ -459,14 +459,16 @@ Some specs need a date other than today, such as a day after a deadline. Each le
 - `test/support/simulator/clock/simulated-dates.json` holds each date's instant, so moving a date changes only that file, for every repository that runs the leg.
 - A new date is one entry in that file and one matrix entry in each of this repository, epr-backend and epr-frontend. A new spec for an existing date needs none.
 
-| Leg                      | 2026 activity windows |
-| ------------------------ | --------------------- |
-| `2026-activities-open`   | all open              |
-| `2026-activities-closed` | all closed            |
+| Leg                        | 2026 activity windows                                             |
+| -------------------------- | ----------------------------------------------------------------- |
+| `2026-activities-open`     | all open                                                          |
+| `2026-activities-closed`   | all closed                                                        |
+| `2026-correction-deadline` | open at the start; its spec moves the clock past 27 February 2027 |
 
 - The 2026 windows close on 31 January 2027 (PRN issuing, December waste), 27 February 2027 (accredited summary logs, annual report) and 20 March 2027 (registered-only summary logs).
 - A spec for any 2026 window checks it open on the first leg and closed on the second; neither needs a new leg.
 - Both start at midday, before British Summer Time, so UTC is UK time.
+- `2026-correction-deadline` is the one leg whose spec moves the clock (`setSimulatedNow`), forwards only, to check a 2027 log either side of the 2026 correction deadline. It holds that spec alone, since moving the clock would break any spec running beside it.
 
 ## BrowserStack
 
