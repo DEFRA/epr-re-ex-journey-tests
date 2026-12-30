@@ -7,6 +7,48 @@ class PRNViewPage extends Page {
     )
   }
 
+  // The note view's heading is a size smaller than the action page's.
+  heading() {
+    return this.page.locator('main h1')
+  }
+
+  async detailsHeadingText() {
+    return this.page.locator('main h2.govuk-heading-m').innerText()
+  }
+
+  /**
+   * The note view's first table, from Status to Accreditation number, as
+   * label and value pairs in page order.
+   * @returns {Promise<Array<[string, string]>>}
+   */
+  async noteStatusTable() {
+    return this.summaryListRows(1)
+  }
+
+  /**
+   * The note view's second table, under the details heading.
+   * @returns {Promise<Array<[string, string]>>}
+   */
+  async noteDetailsTable() {
+    return this.summaryListRows(2)
+  }
+
+  /**
+   * @param {number} position
+   * @returns {Promise<Array<[string, string]>>}
+   */
+  async summaryListRows(position) {
+    const rows = this.page.locator(
+      `dl.govuk-summary-list:nth-of-type(${position}) > div.govuk-summary-list__row`
+    )
+    return Promise.all(
+      (await rows.all()).map(async (row) => [
+        await row.locator('.govuk-summary-list__key').innerText(),
+        await row.locator('.govuk-summary-list__value').innerText()
+      ])
+    )
+  }
+
   returnToPRNList() {
     return this.page.getByRole('link', {
       name: 'Return to PRN list',

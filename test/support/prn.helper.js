@@ -9,6 +9,18 @@ import { registrationStartYear } from './seeding/summary-logs.js'
 import { PRNCreatedPage } from 'page-objects/prn.created.page.js'
 import { ConfirmCancelPRNPage } from 'page-objects/confirm.cancel.prn.page.js'
 import { PRNCancelledPage } from 'page-objects/prn.cancelled.page.js'
+import { SIGNED_IN_USER_NAME } from './users.js'
+
+// What each status means to the producer, as the note view words it. Statuses
+// with no entry show no Status meaning row.
+const STATUS_MEANINGS = Object.freeze({
+  'Awaiting acceptance': (noteType) =>
+    `The producer or compliance scheme has not yet accepted the ${noteType}.`,
+  Accepted: (noteType) =>
+    `The producer or compliance scheme accepted the ${noteType}`,
+  Cancelled: (noteType) =>
+    `The reprocessor, exporter or regulator cancelled the ${noteType}`
+})
 
 export class PrnHelper {
   /**
@@ -65,48 +77,61 @@ export class PrnHelper {
   }
 
   async checkViewPrnDetails(expectedPrnDetails) {
-    const headingText = await this.prnViewPage.headingText()
-    if (!this.isPern) {
-      expect(headingText).toBe('Packaging Recycling Note')
-    } else {
-      expect(headingText).toBe('Packaging Export Recycling Note')
-    }
-    expect(await this.prnViewPage.prnNumber(this.prnWording)).toBe(
+    const {
+      status,
+      issuedDate,
+      authorisedBy,
+      companyName,
+      accNumber,
+      regAddress,
+      decemberWaste,
+      materialDesc,
+      process,
+      tonnageWordings,
+      tradingName,
+      issuerNotes
+    } = expectedPrnDetails
+    const noteType = this.prnWording
+    const meaning = STATUS_MEANINGS[status]?.(noteType)
+
+    expect(await this.prnViewPage.headingText()).toBe(
+      this.isPern
+        ? 'Packaging export recycling note'
+        : 'Packaging recycling note'
+    )
+    expect(await this.prnViewPage.prnNumber(noteType)).toBe(
       expectedPrnDetails.prnNumber || null
     )
-    const prnViewDetails = await this.prnViewPage.prnDetails()
-    expect(prnViewDetails['Packaging producer or compliance scheme']).toBe(
-      expectedPrnDetails.tradingName
-    )
-    expect(prnViewDetails.Tonnage).toBe(
-      `${expectedPrnDetails.tonnageWordings.integer}`
-    )
-    expect(prnViewDetails['Issuer notes']).toBe(expectedPrnDetails.issuerNotes)
-    expect(prnViewDetails['Issued date']).toBe(expectedPrnDetails.issuedDate)
-    expect(prnViewDetails.Status).toBe(expectedPrnDetails.status)
-    expect(prnViewDetails['December waste?']).toBe(
-      expectedPrnDetails.decemberWaste ?? 'No'
-    )
-    expect(prnViewDetails['Tonnage in words']).toBe(
-      expectedPrnDetails.tonnageWordings.word
-    )
-    expect(prnViewDetails['Process to be used']).toBe(
-      expectedPrnDetails.process
+    expect(await this.prnViewPage.detailsHeadingText()).toBe(
+      `${noteType} details`
     )
 
-    const accreditationViewDetails =
-      await this.prnViewPage.accreditationDetails()
-    expect(accreditationViewDetails.Material).toBe(
-      expectedPrnDetails.materialDesc
-    )
-    expect(accreditationViewDetails['Accreditation number']).toBe(
-      expectedPrnDetails.accNumber
-    )
-    if (!this.isPern) {
-      expect(
-        accreditationViewDetails['Reprocessing site'].replaceAll(', ', ',')
-      ).toBe(expectedPrnDetails.regAddress)
-    }
+    const statusTable = await this.prnViewPage.noteStatusTable()
+    expect(
+      statusTable.map(([label, value]) =>
+        label === 'Reprocessing site'
+          ? [label, value.replaceAll(', ', ',')]
+          : [label, value]
+      )
+    ).toStrictEqual([
+      ['Status', status],
+      ...(meaning ? [['Status meaning', meaning]] : []),
+      ['Issued by', companyName],
+      ...(this.isPern ? [] : [['Reprocessing site', regAddress]]),
+      ['Authorised by', issuedDate ? authorisedBy : ''],
+      ['Position', ''],
+      ['Accreditation number', accNumber]
+    ])
+
+    expect(await this.prnViewPage.noteDetailsTable()).toStrictEqual([
+      ['Date issued', issuedDate],
+      ['December waste?', decemberWaste ?? 'No'],
+      ['Material', materialDesc],
+      ['Recycling process', process],
+      ['Tonnage', `${tonnageWordings.integer}`],
+      ['Packaging producer or compliance scheme', tradingName],
+      ['Issuer note', issuerNotes || 'Not provided']
+    ])
   }
 
   async createAndCheckPrnDetails(prnDetails) {
@@ -216,6 +241,7 @@ export class PrnHelper {
     prnDetails.status = awaitingAcceptanceStatus
     prnDetails.issuedDate = todayddMMMMyyyy
     prnDetails.prnNumber = prnNumber
+    prnDetails.authorisedBy = SIGNED_IN_USER_NAME
   }
 
   async checkIssuedPageLinks() {
