@@ -21,7 +21,7 @@ class PRNViewPage extends Page {
    * label and value pairs in page order.
    * @returns {Promise<Array<[string, string]>>}
    */
-  async noteStatusTable() {
+  async statusTable() {
     return this.summaryListRows(1)
   }
 
@@ -29,7 +29,7 @@ class PRNViewPage extends Page {
    * The note view's second table, under the details heading.
    * @returns {Promise<Array<[string, string]>>}
    */
-  async noteDetailsTable() {
+  async detailsTable() {
     return this.summaryListRows(2)
   }
 

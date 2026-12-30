@@ -106,7 +106,7 @@ export class PrnHelper {
       `${noteType} details`
     )
 
-    const statusTable = await this.prnViewPage.noteStatusTable()
+    const statusTable = await this.prnViewPage.statusTable()
     expect(
       statusTable.map(([label, value]) =>
         label === 'Reprocessing site'
@@ -123,7 +123,7 @@ export class PrnHelper {
       ['Accreditation number', accNumber]
     ])
 
-    expect(await this.prnViewPage.noteDetailsTable()).toStrictEqual([
+    expect(await this.prnViewPage.detailsTable()).toStrictEqual([
       ['Date issued', issuedDate],
       ['December waste?', decemberWaste ?? 'No'],
       ['Material', materialDesc],
