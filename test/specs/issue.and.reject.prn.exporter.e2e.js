@@ -336,7 +336,7 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
     // End of PRN Dashboard checks
 
     await prnDashboardPage.selectAwaitingLink(1)
-    await prnHelper.checkViewPrnDetails(pernDetails)
+    await prnHelper.checkActionPrnDetails(pernDetails)
     await checkAccessibility(currentPage, 'PERN view (awaiting authorisation)')
     await prnViewPage.returnToPERNList().click()
 
@@ -392,7 +392,7 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
 
     await prnDashboardPage.selectAwaitingLink(1)
 
-    await prnHelper.checkViewPrnDetails(newPernDetails)
+    await prnHelper.checkActionPrnDetails(newPernDetails)
 
     await prnHelper.issuePrnAndUpdateDetails(newPernDetails, 'EX')
     await prnHelper.checkIssuedPageLinks()
@@ -469,7 +469,7 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
     // Select awaiting cancellation PRN
     await prnDashboardPage.selectAwaitingLink(1, 2)
 
-    await prnHelper.checkViewPrnDetails(pernDetails)
+    await prnHelper.checkActionPrnDetails(pernDetails)
     await checkAccessibility(currentPage, 'PERN view (awaiting cancellation)')
 
     // Test back link of cancellation page

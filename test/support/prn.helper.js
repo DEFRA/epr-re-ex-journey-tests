@@ -134,6 +134,56 @@ export class PrnHelper {
     ])
   }
 
+  /**
+   * The action page a note opens on from the awaiting tables. It keeps the
+   * one-list layout and "Accreditation details"; only its heading follows the
+   * note view into sentence case.
+   */
+  async checkActionPrnDetails(expectedPrnDetails) {
+    const headingText = await this.prnViewPage.headingText()
+    if (!this.isPern) {
+      expect(headingText).toBe('Packaging recycling note')
+    } else {
+      expect(headingText).toBe('Packaging export recycling note')
+    }
+    expect(await this.prnViewPage.prnNumber(this.prnWording)).toBe(
+      expectedPrnDetails.prnNumber || null
+    )
+    const prnViewDetails = await this.prnViewPage.prnDetails()
+    expect(prnViewDetails['Packaging producer or compliance scheme']).toBe(
+      expectedPrnDetails.tradingName
+    )
+    expect(prnViewDetails.Tonnage).toBe(
+      `${expectedPrnDetails.tonnageWordings.integer}`
+    )
+    expect(prnViewDetails['Issuer notes']).toBe(expectedPrnDetails.issuerNotes)
+    expect(prnViewDetails['Issued date']).toBe(expectedPrnDetails.issuedDate)
+    expect(prnViewDetails.Status).toBe(expectedPrnDetails.status)
+    expect(prnViewDetails['December waste?']).toBe(
+      expectedPrnDetails.decemberWaste ?? 'No'
+    )
+    expect(prnViewDetails['Tonnage in words']).toBe(
+      expectedPrnDetails.tonnageWordings.word
+    )
+    expect(prnViewDetails['Process to be used']).toBe(
+      expectedPrnDetails.process
+    )
+
+    const accreditationViewDetails =
+      await this.prnViewPage.accreditationDetails()
+    expect(accreditationViewDetails.Material).toBe(
+      expectedPrnDetails.materialDesc
+    )
+    expect(accreditationViewDetails['Accreditation number']).toBe(
+      expectedPrnDetails.accNumber
+    )
+    if (!this.isPern) {
+      expect(
+        accreditationViewDetails['Reprocessing site'].replaceAll(', ', ',')
+      ).toBe(expectedPrnDetails.regAddress)
+    }
+  }
+
   async createAndCheckPrnDetails(prnDetails) {
     await this.createAndCheckDraftPrn(prnDetails)
     await this.confirmDraftPrn(prnDetails)
