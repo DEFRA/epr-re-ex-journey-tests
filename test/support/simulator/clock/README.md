@@ -51,15 +51,15 @@ npm run test:clock -- --config=playwright.config.js --grep @decWaste
 The browser Playwright drives is not on the clock, so client-side script still
 sees today's date.
 
-## Running the `@simulatedClock` specs
+## Running the specs for a simulated date
 
-These specs need the stack started on a set date, and tell Playwright which one through `PW_SIMULATED_CLOCK_START`. A describe for another date skips:
+These specs need the stack started on a set date. Each carries that date's tag, `@clock` and the date's name in camelCase:
 
 ```bash
 start=$(jq -r '."2026-activities-closed"' test/support/simulator/clock/simulated-dates.json)
 printf '%s' "$start" > test/support/simulator/clock/clock.txt
 docker compose -f compose.yml -f compose.clock.yml up -d
-PW_SIMULATED_CLOCK_START=$start npm run test:local -- --grep @simulatedClock
+npm run test:local -- --grep '@clock2026ActivitiesClosed\b'
 ```
 
 Bring the stack down before starting it on another date: the clock only moves forwards.

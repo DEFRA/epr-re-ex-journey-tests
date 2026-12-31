@@ -115,9 +115,8 @@ jobs:
           - name: december
             december-scope: only
             suffix: -december
-          # A stack per date on the simulated clock, which nothing moves, so
-          # its @simulatedClock spec files run in parallel (see the README
-          # "Specs on the simulated clock").
+          # A stack per simulated date, running the specs tagged for it (see
+          # the README "Specs on the simulated clock").
           - name: 2026-activities-open
             december-scope: exclude
             simulated-date: 2026-activities-open
@@ -126,6 +125,12 @@ jobs:
             december-scope: exclude
             simulated-date: 2026-activities-closed
             suffix: -2026-activities-closed
+          # Its spec moves the clock past the 2026 correction deadline, so it
+          # holds that spec alone (every-spec-runs-on-a-leg.test.js).
+          - name: 2026-correction-deadline
+            december-scope: exclude
+            simulated-date: 2026-correction-deadline
+            suffix: -2026-correction-deadline
     steps:
       - name: Checkout journey-tests repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

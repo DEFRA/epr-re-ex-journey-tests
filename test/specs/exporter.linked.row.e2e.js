@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import ExcelJS from 'exceljs'
 import { CheckSummaryLogPage } from 'page-objects/check.summary.log.page.js'
 import { UploadSummaryLogPage } from 'page-objects/upload.summary.log.page.js'
 import { WasteRecordsPage } from 'page-objects/waste.records.page.js'
@@ -8,15 +7,8 @@ import {
   seedOverseasSites
 } from '~/test/support/seeding/organisation.js'
 import { SEEDED_ORS_ID } from '~/test/support/overseas-site.js'
-import {
-  FIRST_DATA_ROW,
-  fieldColumns,
-  generateSpreadsheetData
-} from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
-import {
-  PROCESSING_TYPE_CONFIG,
-  templateFileFor
-} from '~/test/support/spreadsheet/spreadsheet-config.js'
+import { generateSpreadsheetData } from '~/test/support/spreadsheet/summarylogs-spreadsheet-data-generator.js'
+import { EXPORTED, untouchedTemplateRow } from '~/test/support/linked-rows.js'
 import { createLinkAndLogin } from '~/test/support/login-helper.js'
 import { openAccreditationFor } from '~/test/support/accreditation-navigation.js'
 import { formatTonnage } from '~/test/support/tonnage.js'
@@ -29,7 +21,6 @@ import {
 const JOURNEY_TIMEOUT_MS = 4 * 60 * 1000
 const EARLIER = 2026
 const LATER = EARLIER + 1
-const EXPORTED = 'Exported (sections 1, 2 and 3)'
 
 const DECEMBER_LOAD_ROW_ID = 1000
 const DECEMBER_LOAD_TONNAGE = 250
@@ -75,25 +66,6 @@ const exportedInDecemberNotYetReceivedOverseas = {
     TONNAGE_OF_UK_PACKAGING_WASTE_EXPORTED: EXPORTED_IN_DECEMBER_TONNAGE,
     DATE_OF_EXPORT: `28/12/${EARLIER}`
   }
-}
-
-const untouchedTemplateRow = async (year) => {
-  const workbook = new ExcelJS.Workbook()
-  await workbook.xlsx.readFile(
-    templateFileFor(PROCESSING_TYPE_CONFIG.exporter.templateFile, year)
-  )
-  const sheet = workbook.getWorksheet(EXPORTED)
-  if (!sheet) {
-    throw new Error(`No worksheet named '${EXPORTED}' in the ${year} template`)
-  }
-  return Object.fromEntries(
-    Object.entries(fieldColumns(sheet))
-      .filter(([marker]) => marker !== 'ROW_ID')
-      .map(([marker, column]) => {
-        const { value } = sheet.getCell(`${column}${FIRST_DATA_ROW}`)
-        return [marker, typeof value === 'string' ? value : '']
-      })
-  )
 }
 
 const linkedToDecemberLoad = async () => ({

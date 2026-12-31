@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { playwrightArgs } from './playwright-args.js'
+import { clockTagOf, playwrightArgs } from './playwright-args.js'
 
 describe('playwrightArgs', () => {
   const files = [
@@ -17,7 +17,7 @@ describe('playwrightArgs', () => {
       {
         suite: 'all',
         december: 'all',
-        expected: ['--grep-invert', '@simulatedClock']
+        expected: ['--grep-invert', '@clock']
       },
       {
         suite: 'all',
@@ -26,18 +26,18 @@ describe('playwrightArgs', () => {
           '--grep',
           '@decWaste|@decWindowOpen',
           '--grep-invert',
-          '@simulatedClock'
+          '@clock'
         ]
       },
       {
         suite: 'all',
         december: 'exclude',
-        expected: ['--grep-invert', '@decWaste|@simulatedClock']
+        expected: ['--grep-invert', '@decWaste|@clock']
       },
       {
         suite: 'e2e',
         december: 'all',
-        expected: ['--grep-invert', '@simulatedClock']
+        expected: ['--grep-invert', '@clock']
       },
       {
         suite: 'e2e',
@@ -46,13 +46,13 @@ describe('playwrightArgs', () => {
           '--grep',
           '@decWaste|@decWindowOpen',
           '--grep-invert',
-          '@simulatedClock'
+          '@clock'
         ]
       },
       {
         suite: 'e2e',
         december: 'exclude',
-        expected: ['--grep-invert', '@decWaste|@simulatedClock']
+        expected: ['--grep-invert', '@decWaste|@clock']
       }
     ]
 
@@ -79,29 +79,31 @@ describe('playwrightArgs', () => {
   })
 
   describe('simulated clock', () => {
-    const start = '2027-02-20T12:00:00Z'
+    const simulatedDate = '2026-activities-closed'
 
-    it('should run only the clock specs on a stack started on the simulated clock', () => {
+    it('should run only the specs tagged for the simulated date the stack started on', () => {
       assert.deepEqual(
-        playwrightArgs(files, {
-          december: 'exclude',
-          simulatedClockStart: start
-        }),
-        ['--grep', '@simulatedClock', '--grep-invert', '@decWaste']
+        playwrightArgs(files, { december: 'exclude', simulatedDate }),
+        [
+          '--grep',
+          '@clock2026ActivitiesClosed\\b',
+          '--grep-invert',
+          '@decWaste'
+        ]
       )
     })
 
     it('should leave out the clock specs on a stack on real time', () => {
       assert.deepEqual(playwrightArgs(files, { december: 'all' }), [
         '--grep-invert',
-        '@simulatedClock'
+        '@clock'
       ])
     })
 
     it('should leave out both the December and the clock specs', () => {
       assert.deepEqual(playwrightArgs(files, { december: 'exclude' }), [
         '--grep-invert',
-        '@decWaste|@simulatedClock'
+        '@decWaste|@clock'
       ])
     })
 
@@ -111,7 +113,7 @@ describe('playwrightArgs', () => {
           playwrightArgs(files, {
             suite: 'e2e',
             december: 'exclude',
-            simulatedClockStart: start,
+            simulatedDate,
             shard: '1/2'
           }),
         /shard needs/
@@ -120,21 +122,28 @@ describe('playwrightArgs', () => {
 
     it('should refuse December-only on a simulated clock stack', () => {
       assert.throws(
-        () =>
-          playwrightArgs(files, {
-            december: 'only',
-            simulatedClockStart: start
-          }),
+        () => playwrightArgs(files, { december: 'only', simulatedDate }),
         /simulated clock stack cannot run december-scope only/
       )
     })
 
-    ;['2027-02-20', 'tomorrow', '2027-02-20T12:00:00'].forEach((instant) => {
-      it(`should reject the simulated clock start '${instant}'`, () => {
+    ;['2026-activities-ajar', '2027-03-21T12:00:00Z'].forEach((unknown) => {
+      it(`should refuse the simulated date '${unknown}'`, () => {
         assert.throws(
-          () => playwrightArgs(files, { simulatedClockStart: instant }),
-          /invalid simulated clock start/
+          () => playwrightArgs(files, { simulatedDate: unknown }),
+          /unknown simulated date/
         )
+      })
+    })
+  })
+
+  describe('clockTagOf', () => {
+    ;[
+      ['2026-activities-open', '@clock2026ActivitiesOpen'],
+      ['2026-correction-deadline', '@clock2026CorrectionDeadline']
+    ].forEach(([simulatedDate, tag]) => {
+      it(`should tag the specs for ${simulatedDate} as ${tag}`, () => {
+        assert.equal(clockTagOf(simulatedDate), tag)
       })
     })
   })
@@ -143,7 +152,7 @@ describe('playwrightArgs', () => {
     it('should not filter files for the whole suite', () => {
       assert.deepEqual(playwrightArgs(files, { scope: 'all' }), [
         '--grep-invert',
-        '@simulatedClock'
+        '@clock'
       ])
     })
 
@@ -152,7 +161,7 @@ describe('playwrightArgs', () => {
         'specs/admin/b\\.e2e\\.js$',
         'specs/admin/c\\.e2e\\.js$',
         '--grep-invert',
-        '@simulatedClock'
+        '@clock'
       ])
     })
 
@@ -162,7 +171,7 @@ describe('playwrightArgs', () => {
         'specs/e\\.e2e\\.js$',
         'specs/regulator/d\\.e2e\\.js$',
         '--grep-invert',
-        '@simulatedClock'
+        '@clock'
       ])
     })
 
@@ -180,7 +189,7 @@ describe('playwrightArgs', () => {
         'specs/admin/b\\.e2e\\.js$',
         'specs/e\\.e2e\\.js$',
         '--grep-invert',
-        '@simulatedClock'
+        '@clock'
       ])
     })
 
@@ -191,7 +200,7 @@ describe('playwrightArgs', () => {
           suite: 'e2e',
           shard: '2/2'
         }),
-        ['specs/e\\.e2e\\.js$', '--grep-invert', '@simulatedClock']
+        ['specs/e\\.e2e\\.js$', '--grep-invert', '@clock']
       )
     })
 
@@ -202,7 +211,7 @@ describe('playwrightArgs', () => {
           december: 'exclude',
           shard: '1/5'
         }),
-        ['specs/a\\.e2e\\.js$', '--grep-invert', '@decWaste|@simulatedClock']
+        ['specs/a\\.e2e\\.js$', '--grep-invert', '@decWaste|@clock']
       )
     })
 
