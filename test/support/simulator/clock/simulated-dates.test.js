@@ -12,7 +12,8 @@ const clockFile = join(scratch, 'clock.txt')
 // Read when the clock module loads, so a move drives the scratch clock rather
 // than the one the repository's own stack reads.
 process.env.FAKE_CLOCK_FILE = clockFile
-const { instantOf, moveToSimulatedDate } = await import('./simulated-dates.js')
+const { instantOf, moveToSimulatedDate, simulatedDateStartingAt } =
+  await import('./simulated-dates.js')
 
 after(() => rmSync(scratch, { recursive: true, force: true }))
 
@@ -104,5 +105,24 @@ describe('moveToSimulatedDate', () => {
       () => moveToSimulatedDate('2026-activities-closed'),
       /cannot move the clock from '' to '2026-activities-closed'/
     )
+  })
+})
+
+describe('simulatedDateStartingAt', () => {
+  it('should name the simulated date that starts on an instant', () => {
+    assert.equal(
+      simulatedDateStartingAt(instantOf('2026-correction-deadline')),
+      '2026-correction-deadline'
+    )
+  })
+
+  it('should name none for an instant no simulated date starts on, or none at all', () => {
+    assert.equal(simulatedDateStartingAt('2027-01-01T00:00:00Z'), '')
+    assert.equal(simulatedDateStartingAt(''), '')
+  })
+
+  it('should start every simulated date on its own instant, so an instant names one date', () => {
+    const instants = Object.values(simulatedDates).map(Date.parse)
+    assert.equal(new Set(instants).size, instants.length)
   })
 })

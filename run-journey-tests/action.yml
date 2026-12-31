@@ -324,6 +324,9 @@ runs:
         PW_DECEMBER: ${{ inputs.december-scope }}
         PW_SHARD: ${{ inputs.shard }}
         PW_SIMULATED_DATE: ${{ inputs.simulated-date }}
+        # Read by journey-tests branches from before PW_SIMULATED_DATE, which
+        # epr-backend and epr-frontend pull requests may still check out.
+        PW_SIMULATED_CLOCK_START: ${{ steps.simulated-clock.outputs.start }}
         DECEMBER_WASTE_WINDOW_START: ${{ inputs.december-window-start || steps.december-window.outputs.start }}
       run: |
         npm run clean
