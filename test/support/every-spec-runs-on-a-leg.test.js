@@ -150,6 +150,18 @@ describe('every spec runs on a CI leg', () => {
     assert.deepEqual(sharedLegs, [])
   })
 
+  it('should not retry a spec that moves the clock, since a retry starts on the date it moved to', () => {
+    const retryingSpecs = specs
+      .filter(
+        ({ source }) =>
+          source.includes('moveToSimulatedDate(') &&
+          !source.includes('test.describe.configure({ retries: 0 })')
+      )
+      .map(({ file }) => file)
+
+    assert.deepEqual(retryingSpecs, [])
+  })
+
   it('should run each simulated date’s tests on its own leg alone, and none of them on real time', () => {
     const picked = simulatedDateNames.map((simulatedDate) =>
       testsPickedFor({ simulatedDate })

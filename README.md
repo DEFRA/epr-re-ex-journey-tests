@@ -458,7 +458,7 @@ Some specs need a date other than today, such as a day after a deadline. Each le
 - The spec files for a date run in parallel, with the usual workers and retries; the tests in one file run in order.
 - `test/support/simulator/clock/simulated-dates.json` holds each date's instant, so moving a date changes only that file, for every repository that runs the leg.
 - A new date is one entry in that file and one matrix entry in each of this repository, epr-backend and epr-frontend. A new spec for an existing date needs none.
-- `every-spec-runs-on-a-leg.test.js` fails on a tag for an unknown date, a date with no leg here or no spec, and a test picked by two legs.
+- `every-spec-runs-on-a-leg.test.js` fails on a tag for an unknown date, a date with no leg here or no spec, and a test picked by two legs, and a spec that moves the clock but retries.
 
 | Leg                        | 2026 activity windows                         |
 | -------------------------- | --------------------------------------------- |

@@ -86,6 +86,9 @@ const throughAnInterimSite = () =>
   })
 
 test.describe('Summary log correction deadline @clock2026CorrectionDeadline', () => {
+  // A retry would start on the date the clock already moved to.
+  test.describe.configure({ retries: 0 })
+
   test('2027 rows are refused with the link errors before the 2026 correction deadline, and a changed interim site answer is accepted and shown after it', async ({
     page
   }) => {
