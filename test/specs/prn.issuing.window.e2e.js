@@ -16,7 +16,6 @@ import {
 import { decemberWasteWindowStart } from '../support/december-waste-window.js'
 import { signInDefraIdUser } from '../support/defra-id-linking.js'
 import { createLinkAndLogin } from '../support/login-helper.js'
-import { onSimulatedDate } from '../support/simulator/clock/on-simulated-date.js'
 
 const WINDOW_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed' })
 const DEADLINE_PASSED = 'deadlinePassed'
@@ -135,10 +134,8 @@ async function open2026Registration(page) {
   return wasteRecordsPage
 }
 
-test.describe('PRN issuing window @simulatedClock @activityWindow', () => {
-  test.describe('while every 2026 activity is open, eleven days before its PRN issuing window closes', () => {
-    onSimulatedDate('2026-activities-open')
-
+test.describe('PRN issuing window @activityWindow', () => {
+  test.describe('while every 2026 activity is open, eleven days before its PRN issuing window closes @clock2026ActivitiesOpen', () => {
     test('an accredited reprocessor is warned the 2026 PRN issuing window is closing', async ({
       page
     }) => {
@@ -173,9 +170,7 @@ test.describe('PRN issuing window @simulatedClock @activityWindow', () => {
     })
   })
 
-  test.describe('once every 2026 activity has closed', () => {
-    onSimulatedDate('2026-activities-closed')
-
+  test.describe('once every 2026 activity has closed @clock2026ActivitiesClosed', () => {
     test('an accredited reprocessor is no longer warned', async ({ page }) => {
       const operator = await accreditedReprocessorSignedIn(page)
       expect(await prnIssuingWindowOf(operator)).toStrictEqual({

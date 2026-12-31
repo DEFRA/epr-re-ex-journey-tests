@@ -30,7 +30,7 @@ inputs:
     description: explicit override for DECEMBER_WASTE_WINDOW_START; empty lets the action derive one from december-scope (see "Resolve the December window" below)
     default: ''
   simulated-date:
-    description: "name of a date in test/support/simulator/clock/simulated-dates.json, for example '2026-activities-closed'; the whole stack starts on its instant (compose.clock.yml) and runs only the @simulatedClock specs, each describe only on the date it names. Empty runs everything else on real time"
+    description: "name of a date in test/support/simulator/clock/simulated-dates.json, for example '2026-activities-closed'; the whole stack starts on its instant (compose.clock.yml) and runs only the specs tagged for it (@clock2026ActivitiesClosed). Empty runs everything else on real time"
     default: ''
   artifact-suffix:
     description: appended to this run's uploaded artifact names, so parallel matrix legs don't collide
@@ -323,7 +323,7 @@ runs:
         PW_SUITE: ${{ inputs.test-suite }}
         PW_DECEMBER: ${{ inputs.december-scope }}
         PW_SHARD: ${{ inputs.shard }}
-        PW_SIMULATED_CLOCK_START: ${{ steps.simulated-clock.outputs.start }}
+        PW_SIMULATED_DATE: ${{ inputs.simulated-date }}
         DECEMBER_WASTE_WINDOW_START: ${{ inputs.december-window-start || steps.december-window.outputs.start }}
       run: |
         npm run clean

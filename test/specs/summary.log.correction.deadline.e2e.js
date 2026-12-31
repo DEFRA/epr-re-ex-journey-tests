@@ -19,13 +19,11 @@ import {
   checkOnCheckPage,
   checkOnUploadPage
 } from '~/test/support/summary-log-checks.js'
-import { onSimulatedDate } from '~/test/support/simulator/clock/on-simulated-date.js'
-import { setSimulatedNow } from '~/test/support/simulator/clock/simulated-clock.js'
+import { moveToSimulatedDate } from '~/test/support/simulator/clock/simulated-dates.js'
 
 const JOURNEY_TIMEOUT_MS = 6 * 60 * 1000
 const EARLIER = 2026
 const LATER = EARLIER + 1
-const AFTER_THE_CORRECTION_DEADLINE = '2027-03-01T12:00:00Z'
 
 const INTERIM_SITE_ROW_ID = 1000
 const LINKED_TWICE_ROW_ID = 1010
@@ -87,9 +85,7 @@ const throughAnInterimSite = () =>
     TONNAGE_PASSED_INTERIM_SITE_RECEIVED_BY_OSR: 24
   })
 
-test.describe('Accredited exporter rows linked to 2026 rows, either side of the 2026 correction deadline @simulatedClock', () => {
-  onSimulatedDate('2026-correction-deadline')
-
+test.describe('Summary log correction deadline @clock2026CorrectionDeadline', () => {
   test('2027 rows are refused with the link errors before the 2026 correction deadline, and a changed interim site answer is accepted and shown after it', async ({
     page
   }) => {
@@ -169,7 +165,7 @@ test.describe('Accredited exporter rows linked to 2026 rows, either side of the 
       })
     )
 
-    setSimulatedNow(AFTER_THE_CORRECTION_DEADLINE)
+    moveToSimulatedDate('2026-activities-closed')
     await page.context().clearCookies()
     await loginViaHomePage(page, email)
 

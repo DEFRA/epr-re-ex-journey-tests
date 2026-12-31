@@ -115,9 +115,8 @@ jobs:
           - name: december
             december-scope: only
             suffix: -december
-          # A stack per date on the simulated clock, which nothing moves, so
-          # its @simulatedClock spec files run in parallel (see the README
-          # "Specs on the simulated clock").
+          # A stack per simulated date, running the specs tagged for it (see
+          # the README "Specs on the simulated clock").
           - name: 2026-activities-open
             december-scope: exclude
             simulated-date: 2026-activities-open
@@ -126,8 +125,8 @@ jobs:
             december-scope: exclude
             simulated-date: 2026-activities-closed
             suffix: -2026-activities-closed
-          # Starts before the 2026 correction deadline; its one spec moves the
-          # clock past it, so no other spec may share this leg.
+          # Its spec moves the clock past the 2026 correction deadline, so it
+          # holds that spec alone (every-spec-runs-on-a-leg.test.js).
           - name: 2026-correction-deadline
             december-scope: exclude
             simulated-date: 2026-correction-deadline

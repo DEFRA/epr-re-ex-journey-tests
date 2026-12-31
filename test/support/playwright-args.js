@@ -1,9 +1,21 @@
 import { shardFilePatterns, specFilter } from './shard.js'
+import { isSimulatedDate } from './simulator/clock/simulated-dates.js'
 
 export const DECEMBER_TAG = '@decWaste'
 const DECEMBER_ONLY_PATTERN = `${DECEMBER_TAG}|@decWindowOpen`
-export const SIMULATED_CLOCK_TAG = '@simulatedClock'
-export const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/
+export const CLOCK_TAG_PREFIX = '@clock'
+
+/**
+ * Tags are camelCase, so '2026-activities-open' is tagged @clock2026ActivitiesOpen.
+ * @param {string} simulatedDate
+ * @returns {string} the tag of the specs that run on that simulated date's leg
+ */
+export const clockTagOf = (simulatedDate) =>
+  CLOCK_TAG_PREFIX +
+  simulatedDate
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('')
 
 /** @type {Record<string, (file: string) => boolean>} */
 const scopes = {
@@ -47,14 +59,14 @@ const suites = ['all', 'e2e']
 const decemberScopes = ['all', 'only', 'exclude']
 
 /**
- * A stack started on the simulated clock runs only the specs that need it, as
- * the rest expect today's date. Any other stack leaves them out.
+ * A stack started on a simulated date runs only the specs tagged for it, as
+ * the rest expect today's date. Any other stack leaves out every clock spec.
  * @param {string} suite
  * @param {string} december
- * @param {string} simulatedClockStart instant the stack started on, or empty
+ * @param {string} simulatedDate name of the date the stack started on, or empty
  * @returns {string[]}
  */
-const grepFlags = (suite, december, simulatedClockStart) => {
+const grepFlags = (suite, december, simulatedDate) => {
   if (!suites.includes(suite)) {
     throw new Error(`invalid suite for the browser specs: ${suite}`)
   }
@@ -63,11 +75,11 @@ const grepFlags = (suite, december, simulatedClockStart) => {
     throw new Error(`invalid december scope: ${december}`)
   }
 
-  if (simulatedClockStart && !INSTANT.test(simulatedClockStart)) {
-    throw new Error(`invalid simulated clock start: ${simulatedClockStart}`)
+  if (simulatedDate && !isSimulatedDate(simulatedDate)) {
+    throw new Error(`unknown simulated date: ${simulatedDate}`)
   }
 
-  if (simulatedClockStart && december === 'only') {
+  if (simulatedDate && december === 'only') {
     throw new Error(
       'a simulated clock stack cannot run december-scope only: both select by --grep'
     )
@@ -75,12 +87,12 @@ const grepFlags = (suite, december, simulatedClockStart) => {
 
   const leftOut = [
     ...(december === 'exclude' ? [DECEMBER_TAG] : []),
-    ...(simulatedClockStart ? [] : [SIMULATED_CLOCK_TAG])
+    ...(simulatedDate ? [] : [CLOCK_TAG_PREFIX])
   ]
 
   return [
     ...(december === 'only' ? ['--grep', DECEMBER_ONLY_PATTERN] : []),
-    ...(simulatedClockStart ? ['--grep', SIMULATED_CLOCK_TAG] : []),
+    ...(simulatedDate ? ['--grep', `${clockTagOf(simulatedDate)}\\b`] : []),
     ...(leftOut.length > 0 ? ['--grep-invert', leftOut.join('|')] : [])
   ]
 }
@@ -90,14 +102,11 @@ const grepFlags = (suite, december, simulatedClockStart) => {
  * a few files match would leave some shards with no test to run.
  * @param {string} suite
  * @param {string} december
- * @param {string} simulatedClockStart
+ * @param {string} simulatedDate
  * @param {string} shard
  */
-const assertShardable = (suite, december, simulatedClockStart, shard) => {
-  if (
-    shard &&
-    (suite !== 'e2e' || december === 'only' || simulatedClockStart)
-  ) {
+const assertShardable = (suite, december, simulatedDate, shard) => {
+  if (shard && (suite !== 'e2e' || december === 'only' || simulatedDate)) {
     throw new Error(
       `shard needs test-suite e2e without december-scope only or a simulated clock, not ${suite} with ${december}`
     )
@@ -106,7 +115,7 @@ const assertShardable = (suite, december, simulatedClockStart, shard) => {
 
 /**
  * @param {string[]} files spec paths relative to test/specs
- * @param {{ scope?: string, suite?: string, december?: string, simulatedClockStart?: string, shard?: string }} selection
+ * @param {{ scope?: string, suite?: string, december?: string, simulatedDate?: string, shard?: string }} selection
  * @returns {string[]} arguments for `playwright test`
  */
 export const playwrightArgs = (
@@ -115,13 +124,13 @@ export const playwrightArgs = (
     scope = 'all',
     suite = 'all',
     december = 'all',
-    simulatedClockStart = '',
+    simulatedDate = '',
     shard = ''
   }
 ) => {
-  assertShardable(suite, december, simulatedClockStart, shard)
+  assertShardable(suite, december, simulatedDate, shard)
   return [
     ...fileFilters(files, scope, shard),
-    ...grepFlags(suite, december, simulatedClockStart)
+    ...grepFlags(suite, december, simulatedDate)
   ]
 }
