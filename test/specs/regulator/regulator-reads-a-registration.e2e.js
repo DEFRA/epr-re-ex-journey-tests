@@ -18,6 +18,7 @@ import {
 } from 'page-objects/waste.balance.ledger.page'
 import { checkBodyText } from '../../support/checks.js'
 import { latestOpenYear } from '../../support/date.js'
+import { isDecemberWasteWindowOpenFor } from '../../support/december-waste-window.js'
 import { seedAwaitingPrnAndSubmittedReport } from '../../support/seeding/regulator-read.js'
 
 /**
@@ -42,6 +43,17 @@ const seededRegisteredOnlyYears = (firstYear) => {
     String(firstYear + offset)
   )
 }
+
+/**
+ * The balance rows the accreditation page shows: split in two while December
+ * waste can be declared for its year, which in January is still last year.
+ * @param {number} year the accreditation's year
+ * @returns {string[]}
+ */
+const balanceRowsFor = (year) =>
+  isDecemberWasteWindowOpenFor(year)
+    ? ['December waste balance (tonnes)', 'Non-December waste balance (tonnes)']
+    : ['Waste balance available (tonnes)']
 
 const ACCREDITATION_HEADING =
   /Accreditation\s+\d{1,2} [A-Z][a-z]+( \d{4})? to (Current|\d{1,2} [A-Z][a-z]+ \d{4})/
@@ -247,9 +259,13 @@ test.describe('A regulator reading a registration @regulator', () => {
     // The seed submits a summary log and draws notes against it, so the balance
     // is a real tonnage. Its value belongs to the fixture rather than to this
     // page, so the format is what is pinned.
-    expect(accreditationSummary['Waste balance available (tonnes)']).toMatch(
-      /^\d{1,3}(,\d{3})*\.\d{2}$/
-    )
+    const balanceRows = balanceRowsFor(seeded.startYear)
+
+    for (const balanceRow of balanceRows) {
+      expect(accreditationSummary[balanceRow]).toMatch(
+        /^\d{1,3}(,\d{3})*\.\d{2}$/
+      )
+    }
 
     expect(accreditationSummary['Current tonnage band']).toBe(
       seeded.tonnageBand
@@ -266,7 +282,7 @@ test.describe('A regulator reading a registration @regulator', () => {
     expect(Object.keys(accreditationSummary)).toStrictEqual([
       'Accreditation status',
       'Accreditation number',
-      'Waste balance available (tonnes)',
+      ...balanceRows,
       'Current tonnage band',
       'Latest summary log',
       'Latest waste record CSV'
