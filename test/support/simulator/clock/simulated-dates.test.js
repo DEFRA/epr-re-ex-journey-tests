@@ -69,10 +69,22 @@ describe('the simulated dates', () => {
 describe('moveToSimulatedDate', () => {
   afterEach(() => {
     delete process.env.PW_SIMULATED_DATE
+    delete process.env.PW_SIMULATED_CLOCK_START
   })
 
   it('should move the clock forwards to a later simulated date', () => {
     process.env.PW_SIMULATED_DATE = '2026-correction-deadline'
+
+    moveToSimulatedDate('2026-activities-closed')
+
+    assert.equal(
+      readFileSync(clockFile, 'utf8'),
+      new Date(instantOf('2026-activities-closed')).toISOString()
+    )
+  })
+
+  it('should move the clock from the leg started on PW_SIMULATED_CLOCK_START when PW_SIMULATED_DATE is not set', () => {
+    process.env.PW_SIMULATED_CLOCK_START = instantOf('2026-correction-deadline')
 
     moveToSimulatedDate('2026-activities-closed')
 

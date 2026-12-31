@@ -19,6 +19,15 @@ export const simulatedDateStartingAt = (instant) =>
   ) ?? ''
 
 /**
+ * @returns {string} the simulated date this leg's stack started on, or empty on real time
+ */
+export const legSimulatedDate = () =>
+  // shortcut: run-journey-tests@main sets only PW_SIMULATED_CLOCK_START until
+  // PAE-2108 merges; drop the fallback once main sets PW_SIMULATED_DATE.
+  process.env.PW_SIMULATED_DATE ||
+  simulatedDateStartingAt(process.env.PW_SIMULATED_CLOCK_START ?? '')
+
+/**
  * @param {SimulatedDate} name a leg's simulated date, for example '2026-activities-closed'
  * @returns {string} the instant the leg's stack starts on
  */
@@ -35,7 +44,7 @@ export const instantOf = (name) => {
  * @param {SimulatedDate} name
  */
 export const moveToSimulatedDate = (name) => {
-  const leg = process.env.PW_SIMULATED_DATE ?? ''
+  const leg = legSimulatedDate()
   if (
     !isSimulatedDate(leg) ||
     Date.parse(instantOf(name)) <= Date.parse(instantOf(leg))

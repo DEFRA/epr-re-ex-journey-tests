@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { globSync, writeFileSync } from 'node:fs'
 
 import { playwrightArgs } from '../test/support/playwright-args.js'
-import { simulatedDateStartingAt } from '../test/support/simulator/clock/simulated-dates.js'
+import { legSimulatedDate } from '../test/support/simulator/clock/simulated-dates.js'
 
 const runBrowserSpecs = () => {
   const files = globSync('**/*.e2e.js', { cwd: 'test/specs' })
@@ -10,11 +10,7 @@ const runBrowserSpecs = () => {
     scope: process.env.PW_SCOPE,
     suite: process.env.PW_SUITE,
     december: process.env.PW_DECEMBER,
-    // shortcut: run-journey-tests@main sets only PW_SIMULATED_CLOCK_START until
-    // this change merges; drop the fallback once main sets PW_SIMULATED_DATE.
-    simulatedDate:
-      process.env.PW_SIMULATED_DATE ||
-      simulatedDateStartingAt(process.env.PW_SIMULATED_CLOCK_START ?? ''),
+    simulatedDate: legSimulatedDate(),
     shard: process.env.PW_SHARD
   })
   const { status } = spawnSync(
