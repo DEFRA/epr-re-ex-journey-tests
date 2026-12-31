@@ -1,12 +1,19 @@
 import { randomUUID } from 'crypto'
 
+// The name the backend records as authorising each note this user issues.
+export const SIGNED_IN_USER = Object.freeze({
+  firstName: 'Test',
+  lastName: 'User'
+})
+export const SIGNED_IN_USER_NAME = `${SIGNED_IN_USER.firstName} ${SIGNED_IN_USER.lastName}`
+
 class Users {
   async userPayload(email) {
     return {
       userId: randomUUID(),
       email,
-      firstName: 'Test',
-      lastName: 'User',
+      firstName: SIGNED_IN_USER.firstName,
+      lastName: SIGNED_IN_USER.lastName,
       loa: '1',
       aal: '1',
       enrolmentCount: 1,

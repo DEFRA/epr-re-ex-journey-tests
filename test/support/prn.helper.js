@@ -9,6 +9,18 @@ import { registrationStartYear } from './seeding/summary-logs.js'
 import { PRNCreatedPage } from 'page-objects/prn.created.page.js'
 import { ConfirmCancelPRNPage } from 'page-objects/confirm.cancel.prn.page.js'
 import { PRNCancelledPage } from 'page-objects/prn.cancelled.page.js'
+import { SIGNED_IN_USER_NAME } from './users.js'
+
+// What each status means to the producer, as the note view words it. Statuses
+// with no entry show no Status meaning row.
+const STATUS_MEANINGS = Object.freeze({
+  'Awaiting acceptance': (noteType) =>
+    `The producer or compliance scheme has not yet accepted the ${noteType}.`,
+  Accepted: (noteType) =>
+    `The producer or compliance scheme accepted the ${noteType}`,
+  Cancelled: (noteType) =>
+    `The reprocessor, exporter or regulator cancelled the ${noteType}`
+})
 
 export class PrnHelper {
   /**
@@ -65,11 +77,74 @@ export class PrnHelper {
   }
 
   async checkViewPrnDetails(expectedPrnDetails) {
+    const {
+      status,
+      issuedDate,
+      authorisedBy,
+      companyName,
+      accNumber,
+      regAddress,
+      decemberWaste,
+      materialDesc,
+      process,
+      tonnageWordings,
+      tradingName,
+      issuerNotes
+    } = expectedPrnDetails
+    const noteType = this.prnWording
+    const meaning = STATUS_MEANINGS[status]?.(noteType)
+
+    expect(await this.prnViewPage.headingText()).toBe(
+      this.isPern
+        ? 'Packaging export recycling note'
+        : 'Packaging recycling note'
+    )
+    expect(await this.prnViewPage.prnNumber(noteType)).toBe(
+      expectedPrnDetails.prnNumber || null
+    )
+    expect(await this.prnViewPage.detailsHeadingText()).toBe(
+      `${noteType} details`
+    )
+
+    const statusTable = await this.prnViewPage.statusTable()
+    expect(
+      statusTable.map(([label, value]) =>
+        label === 'Reprocessing site'
+          ? [label, value.replaceAll(', ', ',')]
+          : [label, value]
+      )
+    ).toStrictEqual([
+      ['Status', status],
+      ...(meaning ? [['Status meaning', meaning]] : []),
+      ['Issued by', companyName],
+      ...(this.isPern ? [] : [['Reprocessing site', regAddress]]),
+      ['Authorised by', issuedDate ? authorisedBy : ''],
+      ['Position', ''],
+      ['Accreditation number', accNumber]
+    ])
+
+    expect(await this.prnViewPage.detailsTable()).toStrictEqual([
+      ['Date issued', issuedDate],
+      ['December waste?', decemberWaste ?? 'No'],
+      ['Material', materialDesc],
+      ['Recycling process', process],
+      ['Tonnage', `${tonnageWordings.integer}`],
+      ['Packaging producer or compliance scheme', tradingName],
+      ['Issuer note', issuerNotes || 'Not provided']
+    ])
+  }
+
+  /**
+   * The action page a note opens on from the awaiting tables. It keeps the
+   * one-list layout and "Accreditation details"; only its heading follows the
+   * note view into sentence case.
+   */
+  async checkActionPrnDetails(expectedPrnDetails) {
     const headingText = await this.prnViewPage.headingText()
     if (!this.isPern) {
-      expect(headingText).toBe('Packaging Recycling Note')
+      expect(headingText).toBe('Packaging recycling note')
     } else {
-      expect(headingText).toBe('Packaging Export Recycling Note')
+      expect(headingText).toBe('Packaging export recycling note')
     }
     expect(await this.prnViewPage.prnNumber(this.prnWording)).toBe(
       expectedPrnDetails.prnNumber || null
@@ -216,6 +291,7 @@ export class PrnHelper {
     prnDetails.status = awaitingAcceptanceStatus
     prnDetails.issuedDate = todayddMMMMyyyy
     prnDetails.prnNumber = prnNumber
+    prnDetails.authorisedBy = SIGNED_IN_USER_NAME
   }
 
   async checkIssuedPageLinks() {

@@ -63,6 +63,7 @@ export const createPrnDetails = ({
     accNumber,
     prnNumber: '',
     issuedDate: '',
+    authorisedBy: '',
     process,
     createdDate: todayddMMMMyyyy,
     selectDecemberWasteAnswer,
