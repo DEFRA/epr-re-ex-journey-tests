@@ -12,7 +12,6 @@ import { signInDefraIdUser } from '../support/defra-id-linking.js'
 import { createLinkAndLogin } from '../support/login-helper.js'
 import { checkBodyText } from '../support/checks.js'
 import { checkOnUploadPage } from '../support/summary-log-checks.js'
-import { onSimulatedDate } from '../support/simulator/clock/on-simulated-date.js'
 
 const WINDOW_STATUS = Object.freeze({ OPEN: 'open', CLOSED: 'closed' })
 const DEADLINE_PASSED = 'deadlinePassed'
@@ -145,10 +144,8 @@ async function checkUploadsClosed(page, operator) {
   )
 }
 
-test.describe('Summary log upload window @simulatedClock @activityWindow', () => {
-  test.describe('while every 2026 activity is open', () => {
-    onSimulatedDate('2026-activities-open')
-
+test.describe('Summary log upload window @activityWindow', () => {
+  test.describe('while every 2026 activity is open @clock2026ActivitiesOpen', () => {
     test('an accredited reprocessor can upload a 2026 summary log', async ({
       page
     }) => {
@@ -162,9 +159,7 @@ test.describe('Summary log upload window @simulatedClock @activityWindow', () =>
     })
   })
 
-  test.describe('once every 2026 activity has closed', () => {
-    onSimulatedDate('2026-activities-closed')
-
+  test.describe('once every 2026 activity has closed @clock2026ActivitiesClosed', () => {
     test('an accredited reprocessor can no longer upload a 2026 summary log', async ({
       page
     }) => {
