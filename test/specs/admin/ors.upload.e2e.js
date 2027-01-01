@@ -256,16 +256,21 @@ test.describe('ORS upload flow @orsUpload', () => {
       betaRegistrationNumber = beta.regNumber
       betaAccreditationNumber = beta.accNumber
 
+      // From 2027 the accreditation names the sites it approves, and the
+      // overseas sites page lists those: they have to be the ones uploaded.
+      const orsIds = validOrsSites.map(({ orsId }) => orsId)
       await updateMigratedOrganisation(refNo, [
         {
           regNumber: alphaRegistrationNumber,
           accNumber: alphaAccreditationNumber,
-          status: 'approved'
+          status: 'approved',
+          orsIds
         },
         {
           regNumber: betaRegistrationNumber,
           accNumber: betaAccreditationNumber,
-          status: 'approved'
+          status: 'approved',
+          orsIds
         }
       ])
 
@@ -354,6 +359,9 @@ test.describe('ORS upload flow @orsUpload', () => {
         organisationName + ' - ' + alphaAccreditationNumber
       )
       let actualOrsTableData = await orsOverviewPage.getORSTableData()
+      // The day the accreditation approves the sites from, not the workbook's
+      // own valid-from date.
+      const approvedFrom = `1 January ${registrationStartYear()}`
       const expectedOrsTableData = [
         {
           orsId: '001',
@@ -366,7 +374,7 @@ test.describe('ORS upload flow @orsUpload', () => {
           stateProvinceOrRegion: 'Testshire',
           postcode: 'TEST 001',
           coordinates: '0.0000,0.0000',
-          validFrom: '1 January 2025'
+          validFrom: approvedFrom
         },
         {
           orsId: '002',
@@ -379,7 +387,7 @@ test.describe('ORS upload flow @orsUpload', () => {
           stateProvinceOrRegion: 'Nowhere',
           postcode: 'FAKE 002',
           coordinates: '1.0000,1.0000',
-          validFrom: '1 January 2025'
+          validFrom: approvedFrom
         },
         {
           orsId: '003',
@@ -392,7 +400,7 @@ test.describe('ORS upload flow @orsUpload', () => {
           stateProvinceOrRegion: 'Neverland',
           postcode: 'NOPE 003',
           coordinates: '2.0000,2.0000',
-          validFrom: '1 January 2025'
+          validFrom: approvedFrom
         }
       ]
       expect(actualOrsTableData).toEqual(expectedOrsTableData)
@@ -420,7 +428,7 @@ test.describe('ORS upload flow @orsUpload', () => {
           stateProvinceOrRegion: 'Testshire',
           postcode: 'TEST 001',
           coordinates: '0.0000,0.0000',
-          validFrom: '1 January 2025'
+          validFrom: approvedFrom
         },
         {
           orsId: '002',
@@ -433,7 +441,7 @@ test.describe('ORS upload flow @orsUpload', () => {
           stateProvinceOrRegion: 'Nowhere',
           postcode: 'FAKE 002',
           coordinates: '1.0000,1.0000',
-          validFrom: '1 January 2025'
+          validFrom: approvedFrom
         },
         {
           orsId: '003',
@@ -446,7 +454,7 @@ test.describe('ORS upload flow @orsUpload', () => {
           stateProvinceOrRegion: 'Neverland',
           postcode: 'NOPE 003',
           coordinates: '2.0000,2.0000',
-          validFrom: '1 January 2025'
+          validFrom: approvedFrom
         }
       ]
 

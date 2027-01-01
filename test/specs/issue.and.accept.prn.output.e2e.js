@@ -29,7 +29,7 @@ import { checkAccessibility } from '../support/accessibility.js'
 import { checkBodyText } from '../support/checks.js'
 import {
   createPrnDetails,
-  thirdTradingName,
+  secondTradingName,
   tradingName
 } from '../support/fixtures.js'
 import { PrnHelper } from '../support/prn.helper.js'
@@ -196,7 +196,7 @@ test.describe('Issuing Packing Recycling Notes', () => {
     // --- Discard two drafts ---
     // Empty issuer notes, so the PRN draft says "Not provided"
     const discardedPrnDetails = createPrnDetails({
-      tradingName: thirdTradingName,
+      tradingName: secondTradingName,
       issuerNotes: '',
       accNumber,
       organisationDetails

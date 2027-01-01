@@ -13,7 +13,10 @@ import {
 } from '../response-assertions.js'
 import { generateRegNumber, generateAccNumber } from '../reg-acc-number.js'
 import { accreditationEndFor } from '../date.js'
+import { SEEDED_ORS_ID } from '../overseas-site.js'
 import {
+  isAccreditedByRegistrationService,
+  putExternalAccreditation,
   SEEDED_CREATED_ON,
   SEEDED_VALID_FROM
 } from '../seeding/organisation.js'
@@ -278,7 +281,7 @@ export async function updateOrganisationData(
   )
 
   const overseasSites = {
-    100: {
+    [SEEDED_ORS_ID]: {
       overseasSiteId: site.id
     }
   }
@@ -293,6 +296,8 @@ export async function updateOrganisationData(
   )
 
   const data = await getOrgResponse.body.json()
+
+  const externalAccreditations = []
 
   // Apply updates to registrations and accreditations
   registrationUpdates.forEach(({ index, updateData }) => {
@@ -325,15 +330,29 @@ export async function updateOrganisationData(
     }
     if (updateData.accNumber) {
       data.registrations[index].accreditationId = data.accreditations[index].id
-
-      data.accreditations[index].status = updateData.status
-      data.accreditations[index].validFrom = validFrom
-      data.accreditations[index].validTo = accreditationEndFor(validFrom)
+      data.accreditations[index].accreditationNumber = updateData.accNumber
       if (updateData.reprocessingType) {
         data.accreditations[index].reprocessingType =
           updateData.reprocessingType
       }
-      data.accreditations[index].accreditationNumber = updateData.accNumber
+
+      // The organisation stores 2026 accreditations only: a later one is left
+      // as applied for, and granted through the registration service instead.
+      if (isAccreditedByRegistrationService(validFrom)) {
+        externalAccreditations.push({
+          registrationNumber: updateData.regNumber,
+          year: new Date(validFrom).getUTCFullYear(),
+          accreditationNumber: updateData.accNumber,
+          status: updateData.status,
+          from: validFrom,
+          tonnageBand: data.accreditations[index].prnIssuance?.tonnageBand
+        })
+        return
+      }
+
+      data.accreditations[index].status = updateData.status
+      data.accreditations[index].validFrom = validFrom
+      data.accreditations[index].validTo = accreditationEndFor(validFrom)
       data.accreditations[index].statusHistory = [
         ...(data.accreditations[index].statusHistory || []),
         {
@@ -392,6 +411,13 @@ export async function updateOrganisationData(
     patchResponse,
     `/v1/dev/organisations/${referenceNumber}`
   )
+
+  for (const accreditation of externalAccreditations) {
+    await putExternalAccreditation({
+      organisationNumber: data.orgId,
+      ...accreditation
+    })
+  }
 
   return replacementEmail
 }

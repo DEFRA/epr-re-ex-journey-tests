@@ -1,13 +1,14 @@
 import { todayddMMMMyyyy } from './date.js'
 import { WASTE_BALANCE_POOL } from './waste-balance-pool.js'
 
-export const tradingName = 'CS_GENERATED_3982709_England'
+// The create page lists only recipients registered for the accreditation's
+// year, so both of these need a registration for the current year in every
+// environment the PRN journeys run against, and an entry in
+// compose/wire-mock/mappings/waste-organisations.json for local and CI runs.
+export const tradingName = 'GLOBAL VA SUPPORT LTD'
 
-// Actual trading name is test10 for this waste org, but as its a Large Producer, the organisation name is used instead
-export const secondTradingName = 'Ball Corporation'
-
-export const thirdTradingName =
-  '13 MARLBOROUGH BUILDINGS (BATH) MANAGEMENT COMPANY LTD'
+export const secondTradingName =
+  '13 BUCKINGHAM PLACE MANAGEMENT COMPANY LIMITED'
 
 export const tonnageWordings = {
   integer: 203,
@@ -36,7 +37,7 @@ export const createPrnDetails = ({
   process = 'R3',
   materialDesc = 'Plastic',
   accNumber = '',
-  tradingName = 'CS_GENERATED_3982709_England',
+  tradingName: recipientName = tradingName,
   issuerNotes = 'Testing',
   organisationDetails,
   regAddress = '',
@@ -54,7 +55,7 @@ export const createPrnDetails = ({
 
   return {
     tonnageWordings,
-    tradingName,
+    tradingName: recipientName,
     issuerNotes,
     companyName,
     regAddress,
