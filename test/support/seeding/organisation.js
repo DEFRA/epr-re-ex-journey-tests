@@ -602,7 +602,7 @@ export function externalAccreditationDocument({
     ...(isExporterNumber(registrationNumber) && {
       overseasSites: Object.fromEntries(
         orsIds.map((orsId) => [
-          String(orsId),
+          String(orsId).padStart(3, '0'),
           { status: 'approved', approvedOn: `${year}-01-01` }
         ])
       )
@@ -879,7 +879,8 @@ export async function updateMigratedOrganisation(
             accreditationNumber: orgUpdateData.accNumber,
             status: accStatus,
             from: rowValidFrom,
-            tonnageBand: data.accreditations[j].prnIssuance?.tonnageBand
+            tonnageBand: data.accreditations[j].prnIssuance?.tonnageBand,
+            orsIds: orgUpdateData.orsIds
           })
         }
         accreditationIndex++
