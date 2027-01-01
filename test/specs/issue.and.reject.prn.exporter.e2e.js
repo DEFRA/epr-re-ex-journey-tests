@@ -27,7 +27,6 @@ import { checkBodyText } from '../support/checks.js'
 import {
   tradingName,
   secondTradingName as newTradingName,
-  thirdTradingName as updatedTradingName,
   createPrnDetails
 } from '../support/fixtures.js'
 import { PrnHelper } from '../support/prn.helper.js'
@@ -442,7 +441,7 @@ test.describe('Issuing Packing Recycling Notes (Exporter)', () => {
 
     const updatedPernDetails = createPrnDetails({
       tonnageWordings: updatedTonnageWordings,
-      tradingName: updatedTradingName,
+      tradingName: newTradingName,
       issuerNotes: newIssuerNotes,
       materialDesc,
       accNumber,
