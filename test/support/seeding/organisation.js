@@ -615,7 +615,7 @@ export function externalAccreditationDocument({
  *
  * @param {SeededExternalAccreditation} accreditation
  */
-async function putExternalAccreditation(accreditation) {
+export async function putExternalAccreditation(accreditation) {
   const { registrationNumber, year } = accreditation
   const path = `/v1/dev/external-accreditations/${registrationNumber}/${year}`
 
